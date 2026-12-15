@@ -261,15 +261,13 @@ export function CalculatorForm({
             {isUsingAutoGst ? (
               <>
                 <span className="font-semibold text-teal-800">
-                  Auto-selected {autoGstPercent}% for {categoryMeta.label}
-                </span>
-                {categoryMeta.isApparelOrFootwear
-                  ? " (5% up to ₹2,500, 18% above)."
-                  : " — change if your HSN differs."}
+                  Auto-selected {autoGstPercent}% for {categoryMeta.label}.
+                </span>{" "}
+                {categoryMeta.gstRuleNote ?? "Check your supplier's GST bill or HSN code."}
               </>
             ) : (
               <>
-                Custom GST ({input.productGstPercent}%). Default for{" "}
+                Custom GST ({input.productGstPercent}%). Typical default for{" "}
                 {categoryMeta.label} is {autoGstPercent}%.{" "}
                 <button
                   type="button"

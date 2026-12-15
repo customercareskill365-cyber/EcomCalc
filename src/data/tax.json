@@ -8,7 +8,7 @@
     "https://taxguru.in/goods-and-service-tax/impact-rate-rationalization-gst-2-0-regime-textile-sector.html",
     "https://themunim.com/blog/ecommerce-gst-registration/"
   ],
-  "gstSlabsPercent": [0, 5, 18, 40],
+  "gstSlabsPercent": [0, 3, 5, 18, 40],
   "platformFeeGstBps": 1800,
   "tcs": {
     "rateBps": 50,

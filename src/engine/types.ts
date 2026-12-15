@@ -138,6 +138,7 @@ export interface CategoryMeta {
   id: string;
   label: string;
   defaultGstPercent: number;
+  gstRuleNote?: string;
   isApparelOrFootwear: boolean;
   fitSensitive: boolean;
   defaultFragility: FragilityLevel;

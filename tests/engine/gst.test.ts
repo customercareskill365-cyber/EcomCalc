@@ -110,10 +110,18 @@ describe("gst.ts", () => {
   it("resolves default GST % by category and ₹2,500 apparel/footwear threshold", () => {
     const footwear = categories.find((c) => c.id === "footwear")!;
     const kitchen = categories.find((c) => c.id === "home_kitchen")!;
+    const jewellery = categories.find((c) => c.id === "jewellery")!;
+    const books = categories.find((c) => c.id === "fmcg_books")!;
 
     expect(resolveCategoryDefaultGstPercent(footwear, 49900, taxConfig)).toBe(5);
     expect(resolveCategoryDefaultGstPercent(footwear, 250000, taxConfig)).toBe(5);
     expect(resolveCategoryDefaultGstPercent(footwear, 250100, taxConfig)).toBe(18);
     expect(resolveCategoryDefaultGstPercent(kitchen, 49900, taxConfig)).toBe(18);
+    expect(resolveCategoryDefaultGstPercent(jewellery, 49900, taxConfig)).toBe(3);
+    expect(resolveCategoryDefaultGstPercent(books, 49900, taxConfig)).toBe(0);
+    expect(computeSaleGst(10300, 3)).toEqual({
+      saleExclGstPaise: 10000,
+      outputGstPaise: 300,
+    });
   });
 });
