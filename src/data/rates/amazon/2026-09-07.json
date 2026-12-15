@@ -31,43 +31,43 @@
   "defaultFulfilment": "easy_ship",
   "commissionByCategory": {
     "default": [
-      { "maxPricePaise": 100000, "rateBps": 0, "placeholder": true },
+      { "maxPricePaise": 100000, "rateBps": 0, "placeholder": false },
       { "maxPricePaise": null, "rateBps": 1200, "placeholder": true }
     ],
     "apparel_kurti": [
-      { "maxPricePaise": 100000, "rateBps": 0, "placeholder": true },
+      { "maxPricePaise": 100000, "rateBps": 0, "placeholder": false },
       { "maxPricePaise": null, "rateBps": 1500, "placeholder": true }
     ],
     "apparel_general": [
-      { "maxPricePaise": 100000, "rateBps": 0, "placeholder": true },
+      { "maxPricePaise": 100000, "rateBps": 0, "placeholder": false },
       { "maxPricePaise": null, "rateBps": 1500, "placeholder": true }
     ],
     "footwear": [
-      { "maxPricePaise": 100000, "rateBps": 0, "placeholder": true },
+      { "maxPricePaise": 100000, "rateBps": 0, "placeholder": false },
       { "maxPricePaise": null, "rateBps": 1400, "placeholder": true }
     ],
     "jewellery": [
-      { "maxPricePaise": 100000, "rateBps": 0, "placeholder": true },
+      { "maxPricePaise": 100000, "rateBps": 0, "placeholder": false },
       { "maxPricePaise": null, "rateBps": 1800, "placeholder": true }
     ],
     "beauty_personal_care": [
-      { "maxPricePaise": 100000, "rateBps": 0, "placeholder": true },
+      { "maxPricePaise": 100000, "rateBps": 0, "placeholder": false },
       { "maxPricePaise": null, "rateBps": 1100, "placeholder": true }
     ],
     "home_kitchen": [
-      { "maxPricePaise": 100000, "rateBps": 0, "placeholder": true },
+      { "maxPricePaise": 100000, "rateBps": 0, "placeholder": false },
       { "maxPricePaise": null, "rateBps": 1000, "placeholder": true }
     ],
     "home_decor": [
-      { "maxPricePaise": 100000, "rateBps": 0, "placeholder": true },
+      { "maxPricePaise": 100000, "rateBps": 0, "placeholder": false },
       { "maxPricePaise": null, "rateBps": 1200, "placeholder": true }
     ],
     "electronics_accessories": [
-      { "maxPricePaise": 100000, "rateBps": 0, "placeholder": true },
+      { "maxPricePaise": 100000, "rateBps": 0, "placeholder": false },
       { "maxPricePaise": null, "rateBps": 1300, "placeholder": true }
     ],
     "fmcg_books": [
-      { "maxPricePaise": 100000, "rateBps": 0, "placeholder": true },
+      { "maxPricePaise": 100000, "rateBps": 0, "placeholder": false },
       { "maxPricePaise": null, "rateBps": 700, "placeholder": true }
     ]
   },

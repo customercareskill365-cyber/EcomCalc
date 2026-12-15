@@ -4,12 +4,13 @@
   "effectiveFrom": "2026-11-12",
   "lastVerified": "2026-12-15",
   "placeholder": true,
-  "placeholderNote": "Placeholder fee structure only — Meesho forward shipping depends on pickup/delivery pincode, and RTO return shipping varies by account. Enter your actual supplier-panel shipping & return charges.",
+  "placeholderNote": "0% commission, ₹0 closing fee, ₹0 collection fee, and ₹0 RTO return shipping are confirmed on supplier.meesho.com. Forward shipping and customer-return reverse shipping depend on pickup/delivery pincode & product weight — verify inside your Meesho Supplier Panel once your account is active.",
   "sourceUrls": [
+    "https://supplier.meesho.com/pricing",
+    "https://supplier.meesho.com/shipping",
     "https://swcybernetics.in/guides/meesho-fee-structure-2026",
     "https://complylocal.com/blog/meesho-seller-charges/",
-    "https://www.ecomvanshika.com/blog/meesho-seller-fees-explained",
-    "https://digitalwithankur.com/meesho-seller-fees/"
+    "https://www.ecomvanshika.com/blog/meesho-seller-fees-explained"
   ],
   "fulfilmentModes": [
     {
@@ -20,23 +21,23 @@
   ],
   "defaultFulfilment": "standard",
   "commissionByCategory": {
-    "default": [{ "maxPricePaise": null, "rateBps": 0, "placeholder": true }],
-    "apparel_kurti": [{ "maxPricePaise": null, "rateBps": 0, "placeholder": true }],
-    "apparel_general": [{ "maxPricePaise": null, "rateBps": 0, "placeholder": true }],
-    "footwear": [{ "maxPricePaise": null, "rateBps": 0, "placeholder": true }],
-    "jewellery": [{ "maxPricePaise": null, "rateBps": 0, "placeholder": true }],
-    "beauty_personal_care": [{ "maxPricePaise": null, "rateBps": 0, "placeholder": true }],
-    "home_kitchen": [{ "maxPricePaise": null, "rateBps": 0, "placeholder": true }],
-    "home_decor": [{ "maxPricePaise": null, "rateBps": 0, "placeholder": true }],
-    "electronics_accessories": [{ "maxPricePaise": null, "rateBps": 0, "placeholder": true }],
-    "fmcg_books": [{ "maxPricePaise": null, "rateBps": 0, "placeholder": true }]
+    "default": [{ "maxPricePaise": null, "rateBps": 0, "placeholder": false }],
+    "apparel_kurti": [{ "maxPricePaise": null, "rateBps": 0, "placeholder": false }],
+    "apparel_general": [{ "maxPricePaise": null, "rateBps": 0, "placeholder": false }],
+    "footwear": [{ "maxPricePaise": null, "rateBps": 0, "placeholder": false }],
+    "jewellery": [{ "maxPricePaise": null, "rateBps": 0, "placeholder": false }],
+    "beauty_personal_care": [{ "maxPricePaise": null, "rateBps": 0, "placeholder": false }],
+    "home_kitchen": [{ "maxPricePaise": null, "rateBps": 0, "placeholder": false }],
+    "home_decor": [{ "maxPricePaise": null, "rateBps": 0, "placeholder": false }],
+    "electronics_accessories": [{ "maxPricePaise": null, "rateBps": 0, "placeholder": false }],
+    "fmcg_books": [{ "maxPricePaise": null, "rateBps": 0, "placeholder": false }]
   },
   "closingFeesByFulfilment": {
-    "standard": [{ "maxPricePaise": null, "feePaise": 0, "placeholder": true }]
+    "standard": [{ "maxPricePaise": null, "feePaise": 0, "placeholder": false }]
   },
   "collectionFees": {
-    "prepaid": [{ "maxPricePaise": null, "rateBps": 0, "fixedPaise": 0, "placeholder": true }],
-    "cod": [{ "maxPricePaise": null, "rateBps": 0, "fixedPaise": 0, "placeholder": true }]
+    "prepaid": [{ "maxPricePaise": null, "rateBps": 0, "fixedPaise": 0, "placeholder": false }],
+    "cod": [{ "maxPricePaise": null, "rateBps": 0, "fixedPaise": 0, "placeholder": false }]
   },
   "shippingByFulfilment": {
     "standard": {
@@ -54,9 +55,9 @@
     "standard": {
       "rto": {
         "chargeForwardShipping": true,
-        "returnShippingFlatPaise": null,
-        "returnShippingPercentOfForwardBps": null,
-        "placeholder": true
+        "returnShippingFlatPaise": 0,
+        "returnShippingPercentOfForwardBps": 0,
+        "placeholder": false
       },
       "customerReturn": {
         "flatReverseShippingPaise": 14000,
@@ -66,9 +67,9 @@
     }
   },
   "penalties": {
-    "lateDispatchPaise": null,
-    "sellerCancellationBps": null,
-    "wrongWeightDisputeNote": "Verify wrong-weight recovery and RTO charges directly in your Meesho Supplier Panel.",
-    "placeholder": true
+    "lateDispatchPaise": 0,
+    "sellerCancellationBps": 0,
+    "wrongWeightDisputeNote": "0 penalty for order cancellation/late dispatch per supplier.meesho.com/shipping; direct shipping penalty is ₹5,000. Verify wrong-weight recovery in Supplier Panel.",
+    "placeholder": false
   }
 }

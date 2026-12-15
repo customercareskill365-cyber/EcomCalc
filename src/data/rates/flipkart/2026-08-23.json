@@ -6,6 +6,7 @@
   "placeholder": true,
   "placeholderNote": "Placeholder fee structure only — Flipkart seller tiers (Bronze/Silver/Gold) and category commissions differ by account. Verify inside your Flipkart Seller Hub rate card.",
   "sourceUrls": [
+    "https://seller.flipkart.com/fees-and-commission",
     "https://seller.flipkart.com/api-docs/FMSAPI.html",
     "https://swcybernetics.in/knowledge-base/flipkart-commission-rates-seller-fees-2026",
     "https://blooprint.in/blog/flipkart-seller-fees-explained/",
@@ -26,53 +27,43 @@
   "defaultFulfilment": "standard",
   "commissionByCategory": {
     "default": [
-      { "maxPricePaise": 50000, "rateBps": 500, "placeholder": true },
-      { "maxPricePaise": 100000, "rateBps": 800, "placeholder": true },
+      { "maxPricePaise": 100000, "rateBps": 0, "placeholder": false },
       { "maxPricePaise": null, "rateBps": 1400, "placeholder": true }
     ],
     "apparel_kurti": [
-      { "maxPricePaise": 50000, "rateBps": 400, "placeholder": true },
-      { "maxPricePaise": 100000, "rateBps": 900, "placeholder": true },
-      { "maxPricePaise": null, "rateBps": 1600, "placeholder": true }
+      { "maxPricePaise": 100000, "rateBps": 0, "placeholder": false },
+      { "maxPricePaise": null, "rateBps": 0, "placeholder": false }
     ],
     "apparel_general": [
-      { "maxPricePaise": 50000, "rateBps": 400, "placeholder": true },
-      { "maxPricePaise": 100000, "rateBps": 900, "placeholder": true },
-      { "maxPricePaise": null, "rateBps": 1600, "placeholder": true }
+      { "maxPricePaise": 100000, "rateBps": 0, "placeholder": false },
+      { "maxPricePaise": null, "rateBps": 0, "placeholder": false }
     ],
     "footwear": [
-      { "maxPricePaise": 50000, "rateBps": 500, "placeholder": true },
-      { "maxPricePaise": 100000, "rateBps": 900, "placeholder": true },
-      { "maxPricePaise": null, "rateBps": 1400, "placeholder": true }
+      { "maxPricePaise": 100000, "rateBps": 0, "placeholder": false },
+      { "maxPricePaise": null, "rateBps": 0, "placeholder": false }
     ],
     "jewellery": [
-      { "maxPricePaise": 50000, "rateBps": 600, "placeholder": true },
-      { "maxPricePaise": 100000, "rateBps": 1200, "placeholder": true },
+      { "maxPricePaise": 100000, "rateBps": 0, "placeholder": false },
       { "maxPricePaise": null, "rateBps": 1800, "placeholder": true }
     ],
     "beauty_personal_care": [
-      { "maxPricePaise": 50000, "rateBps": 500, "placeholder": true },
-      { "maxPricePaise": 100000, "rateBps": 800, "placeholder": true },
+      { "maxPricePaise": 100000, "rateBps": 0, "placeholder": false },
       { "maxPricePaise": null, "rateBps": 1200, "placeholder": true }
     ],
     "home_kitchen": [
-      { "maxPricePaise": 50000, "rateBps": 500, "placeholder": true },
-      { "maxPricePaise": 100000, "rateBps": 700, "placeholder": true },
+      { "maxPricePaise": 100000, "rateBps": 0, "placeholder": false },
       { "maxPricePaise": null, "rateBps": 1100, "placeholder": true }
     ],
     "home_decor": [
-      { "maxPricePaise": 50000, "rateBps": 600, "placeholder": true },
-      { "maxPricePaise": 100000, "rateBps": 800, "placeholder": true },
+      { "maxPricePaise": 100000, "rateBps": 0, "placeholder": false },
       { "maxPricePaise": null, "rateBps": 1200, "placeholder": true }
     ],
     "electronics_accessories": [
-      { "maxPricePaise": 50000, "rateBps": 600, "placeholder": true },
-      { "maxPricePaise": 100000, "rateBps": 900, "placeholder": true },
+      { "maxPricePaise": 100000, "rateBps": 0, "placeholder": false },
       { "maxPricePaise": null, "rateBps": 1300, "placeholder": true }
     ],
     "fmcg_books": [
-      { "maxPricePaise": 50000, "rateBps": 300, "placeholder": true },
-      { "maxPricePaise": 100000, "rateBps": 500, "placeholder": true },
+      { "maxPricePaise": 100000, "rateBps": 0, "placeholder": false },
       { "maxPricePaise": null, "rateBps": 800, "placeholder": true }
     ]
   },
