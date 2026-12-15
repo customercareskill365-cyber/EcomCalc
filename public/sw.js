@@ -9,7 +9,8 @@ const PRECACHE_URLS = [
   "/manifest.webmanifest",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
-  "/icons/icon.svg"
+  "/icons/icon.svg",
+  "/images/anime-bg.jpg"
 ];
 
 self.addEventListener("install", (event) => {
