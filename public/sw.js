@@ -1,4 +1,4 @@
-const CACHE_NAME = "ecomcalc-pwa-v1";
+const CACHE_NAME = "ecomcalc-pwa-v2";
 
 const PRECACHE_URLS = [
   "/",
@@ -10,7 +10,11 @@ const PRECACHE_URLS = [
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/icons/icon.svg",
-  "/images/anime-bg.jpg"
+  "/images/anime-bg.jpg",
+  "/images/anime-logo.png",
+  "/images/mascot-hype.webp",
+  "/images/mascot-focus.webp",
+  "/images/mascot-shock.webp"
 ];
 
 self.addEventListener("install", (event) => {

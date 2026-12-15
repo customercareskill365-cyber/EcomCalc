@@ -38,7 +38,7 @@ const SHORT_LABELS: Record<string, string> = {
   platform_fees: "Fees",
   uncredited_fee_gst: "Fee GST",
   packaging: "Pack",
-  rto_returns: "RTO/Ret",
+  rto_returns: "RTO",
   ad_spend: "Ads",
   real_profit: "Profit",
 };

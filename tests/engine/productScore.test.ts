@@ -134,5 +134,8 @@ describe("productScore.ts", () => {
       demandRating: 5,
     });
     expect(losingProduct.gradeLabel).toBe("High risk");
+    expect(losingProduct.rank).toBe("F");
+
+    expect(["S", "A"]).toContain(amazonBooks.rank);
   });
 });

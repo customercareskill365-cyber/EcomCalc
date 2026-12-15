@@ -206,3 +206,44 @@ export function findShippingSlabWarning(
 
   return null;
 }
+
+export interface PolyBagPuffWarningInfo {
+  currentGrams: number;
+  ceilingGrams: number;
+  extraSlabCostPaise: number;
+}
+
+/**
+ * Warns when chargeable weight sits in the 430–500g danger zone where a puffed
+ * or loosely taped poly bag can get scanner-billed at the next (1 kg) shipping slab.
+ */
+export function findPolyBagPuffWarning(
+  chargeableWeightGrams: number,
+  shippingTable: ShippingTable | undefined,
+  zone: ShippingZone
+): PolyBagPuffWarningInfo | null {
+  if (
+    !shippingTable ||
+    chargeableWeightGrams < 430 ||
+    chargeableWeightGrams > 500
+  ) {
+    return null;
+  }
+
+  const current = lookupShippingFee(chargeableWeightGrams, shippingTable, zone);
+  const nextSlab = lookupShippingFee(501, shippingTable, zone);
+
+  if (
+    current.feePaise === null ||
+    nextSlab.feePaise === null ||
+    nextSlab.feePaise <= current.feePaise
+  ) {
+    return null;
+  }
+
+  return {
+    currentGrams: chargeableWeightGrams,
+    ceilingGrams: 500,
+    extraSlabCostPaise: nextSlab.feePaise - current.feePaise,
+  };
+}

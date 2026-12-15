@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import categoriesJson from "@/data/categories.json";
+import presetsJson from "@/data/product-presets.json";
 import taxJson from "@/data/tax.json";
-import { calculateAllPlatforms, calculatePlatformProfit } from "@/engine/profit";
+import {
+  calculateAllPlatforms,
+  calculatePlatformProfit,
+  simulateComboPacks,
+} from "@/engine/profit";
 import type { CalculatorInput, CategoryMeta, RateCard, TaxConfig } from "@/engine/types";
 
 const taxConfig = taxJson as TaxConfig;
@@ -292,5 +297,49 @@ describe("profit.ts", () => {
 
     expect(summary.bestPlatform).toBe("meesho");
     expect(summary.anyPlaceholderInUse).toBe(false);
+  });
+
+  it("simulates Pack of 2 and Pack of 3 boosting profit on low-price light items", () => {
+    const amazon = makeTestRateCard({ platform: "amazon", platformName: "Amazon.in" });
+    const flipkart = makeTestRateCard({ platform: "flipkart", platformName: "Flipkart" });
+    const meesho = makeTestRateCard({ platform: "meesho", platformName: "Meesho" });
+
+    const singleLowPriceInput = makeBaseInput({
+      sellingPriceInclGstPaise: 16900,
+      buyingCostPaise: 6500,
+      packagingCostPaise: 1500,
+      actualWeightGrams: 200,
+      lengthCm: 15,
+      breadthCm: 12,
+      heightCm: 2,
+      categoryId: "fmcg_books",
+      productGstPercent: 5,
+    });
+
+    const sims = simulateComboPacks({
+      singleUnitInput: singleLowPriceInput,
+      rateCards: { amazon, flipkart, meesho },
+      taxConfig,
+      categoryMeta: categories.find((c) => c.id === "fmcg_books")!,
+    });
+
+    expect(sims).toHaveLength(3);
+    const pack1 = sims[0];
+    const pack2 = sims[1];
+    expect(pack2.staysUnder500g).toBe(true);
+    expect(pack2.bestRealProfitPaise).toBeGreaterThan(pack1.bestRealProfitPaise * 2);
+  });
+
+  it("validates all starter product presets against categories.json and tax.json", () => {
+    const validCategoryIds = new Set(categories.map((c) => c.id));
+    const validGstSlabs = new Set(taxConfig.gstSlabsPercent);
+
+    expect(presetsJson.presets.length).toBeGreaterThanOrEqual(45);
+    for (const preset of presetsJson.presets) {
+      expect(validCategoryIds.has(preset.categoryId)).toBe(true);
+      expect(validGstSlabs.has(preset.gstPercent)).toBe(true);
+      expect(preset.suggestedSellingPricePaise).toBeGreaterThan(0);
+      expect(preset.typicalUnitWeightGrams).toBeGreaterThan(0);
+    }
   });
 });

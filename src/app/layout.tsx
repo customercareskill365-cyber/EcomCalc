@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { BottomNav, TopNavLinks } from "@/components/BottomNav";
 import { PwaRegistrar } from "@/components/PwaRegistrar";
@@ -47,12 +48,14 @@ export default function RootLayout({
                 href="/"
                 className="flex items-center gap-2.5 text-slate-900 no-underline"
               >
-                <span
-                  aria-hidden="true"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-teal-700 text-lg font-extrabold text-yellow-300 shadow-xs"
-                >
-                  ₹
-                </span>
+                <Image
+                  src="/images/anime-logo.png"
+                  alt=""
+                  width={40}
+                  height={40}
+                  priority
+                  className="h-10 w-10 rounded-xl border border-slate-900/20 object-cover shadow-[2px_2px_0px_rgba(15,23,42,0.2)]"
+                />
                 <div>
                   <span className="block text-base font-extrabold leading-tight tracking-tight">
                     EcomCalc

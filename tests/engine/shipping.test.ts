@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   computeChargeableWeight,
+  findPolyBagPuffWarning,
   findShippingSlabWarning,
   lookupShippingFee,
 } from "@/engine/shipping";
@@ -83,5 +84,17 @@ describe("shipping.ts", () => {
       slabs: [{ upToGrams: 500, ratesPaise: { flat: null } }],
     };
     expect(lookupShippingFee(400, unknownTable, "national").feePaise).toBeNull();
+  });
+
+  it("flags 430–500g poly-bag puff danger zone when next slab costs more", () => {
+    const puff = findPolyBagPuffWarning(460, zonedTable, "national");
+    expect(puff).toEqual({
+      currentGrams: 460,
+      ceilingGrams: 500,
+      extraSlabCostPaise: 2300,
+    });
+
+    expect(findPolyBagPuffWarning(350, zonedTable, "national")).toBeNull();
+    expect(findPolyBagPuffWarning(520, zonedTable, "national")).toBeNull();
   });
 });

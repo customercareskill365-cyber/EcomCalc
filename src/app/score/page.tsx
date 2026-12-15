@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ExternalLink, Info, ShieldCheck } from "lucide-react";
+import { AnimeMascotCoach } from "@/components/AnimeMascotCoach";
 import { PlaceholderBanner } from "@/components/PlaceholderBanner";
+import { RankBadge } from "@/components/RankBadge";
 import { TaxDisclaimerFooter } from "@/components/TaxDisclaimerFooter";
 import { resolveCategoryDefaultGstPercent } from "@/engine/gst";
 import {
@@ -576,15 +578,24 @@ export default function ProductScorePage() {
         </div>
       </section>
 
+      <AnimeMascotCoach
+        bestResult={profitResult}
+        warnings={profitResult.warnings}
+        rank={scoreResult.rank}
+      />
+
       {/* Score Summary + 6 Sub-scores */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div
           className={`flex flex-col justify-between rounded-2xl border p-5 ${scoreColor}`}
         >
           <div>
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide">
-              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-              Overall product score
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide">
+                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                Overall product score
+              </div>
+              <RankBadge rank={scoreResult.rank} size="md" />
             </div>
             <p className="mt-3 text-5xl font-extrabold tabular-nums">
               {scoreResult.totalScore}
@@ -631,7 +642,7 @@ export default function ProductScorePage() {
                   </div>
                   <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
                     <div
-                      className="h-full rounded-full bg-teal-700 transition-all"
+                      className="h-full rounded-full bg-teal-700 transition-all duration-500 ease-out"
                       style={{ width: `${pct}%` }}
                     />
                   </div>

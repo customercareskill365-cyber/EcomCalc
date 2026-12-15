@@ -6,6 +6,7 @@ import { resolveCategoryDefaultGstPercent } from "@/engine/gst";
 import { computeChargeableWeight } from "@/engine/shipping";
 import type {
   CalculatorInput,
+  FragilityLevel,
   GstRegistrationStatus,
   PlatformId,
   ShippingZone,
@@ -14,48 +15,21 @@ import { paiseToRupeeNumber, rupeesToPaise } from "@/lib/format";
 import {
   CATEGORIES_DATA,
   PLATFORM_ORDER,
+  POLY_BAG_PRESETS,
   RATE_CARDS,
   TAX_CONFIG,
   getCategoryById,
+  type ProductPreset,
 } from "@/lib/rateCards";
 import { HelpTip } from "./HelpTip";
-
-const POLY_BAG_PRESETS = [
-  {
-    id: "mini",
-    label: "Mini poly bag (jewelry, cables, small items)",
-    lengthCm: 15,
-    breadthCm: 12,
-    heightCm: 2,
-  },
-  {
-    id: "small",
-    label: "Small poly bag (kurti, T-shirt, book)",
-    lengthCm: 20,
-    breadthCm: 15,
-    heightCm: 5,
-  },
-  {
-    id: "medium",
-    label: "Medium poly bag (kurti set, 2 items)",
-    lengthCm: 28,
-    breadthCm: 22,
-    heightCm: 4,
-  },
-  {
-    id: "large",
-    label: "Large poly bag (multi-item / bulky)",
-    lengthCm: 35,
-    breadthCm: 28,
-    heightCm: 5,
-  },
-] as const;
+import { ProductPresetPicker } from "./ProductPresetPicker";
 
 interface CalculatorFormProps {
   productName: string;
   onProductNameChange: (name: string) => void;
   input: CalculatorInput;
   onInputChange: (next: CalculatorInput) => void;
+  onFragilityChange?: (fragility: FragilityLevel) => void;
   onSaveProduct: () => void;
   justSaved: boolean;
 }
@@ -132,12 +106,14 @@ export function CalculatorForm({
   onProductNameChange,
   input,
   onInputChange,
+  onFragilityChange,
   onSaveProduct,
   justSaved,
 }: CalculatorFormProps) {
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [manualGstOverride, setManualGstOverride] = useState(false);
   const [customDimensionsOpen, setCustomDimensionsOpen] = useState(false);
+  const [presetGstNote, setPresetGstNote] = useState<string | null>(null);
 
   const matchedPolyPreset = POLY_BAG_PRESETS.find(
     (p) =>
@@ -189,6 +165,9 @@ export function CalculatorForm({
         TAX_CONFIG
       );
     }
+    if (key === "productGstPercent") {
+      setPresetGstNote(null);
+    }
     onInputChange(next);
   };
 
@@ -200,6 +179,8 @@ export function CalculatorForm({
       TAX_CONFIG
     );
     setManualGstOverride(false);
+    setPresetGstNote(null);
+    onFragilityChange?.(nextCat.defaultFragility);
     onInputChange({
       ...input,
       categoryId: nextCat.id,
@@ -207,6 +188,37 @@ export function CalculatorForm({
       rtoBps: nextCat.defaultRtoPercent * 100,
       customerReturnBps: nextCat.defaultReturnPercent * 100,
       codShareBps: nextCat.defaultCodPercent * 100,
+    });
+  };
+
+  const handlePresetSelect = (preset: ProductPreset) => {
+    const cat = getCategoryById(preset.categoryId);
+    const bag =
+      POLY_BAG_PRESETS.find((b) => b.id === preset.polyBagId) ??
+      POLY_BAG_PRESETS[1];
+    const catDefaultGst = resolveCategoryDefaultGstPercent(
+      cat,
+      preset.suggestedSellingPricePaise,
+      TAX_CONFIG
+    );
+    setManualGstOverride(preset.gstPercent !== catDefaultGst);
+    setPresetGstNote(preset.gstNote);
+    setCustomDimensionsOpen(false);
+    onProductNameChange(preset.name);
+    onFragilityChange?.(preset.fragility);
+    onInputChange({
+      ...input,
+      categoryId: cat.id,
+      productGstPercent: preset.gstPercent,
+      sellingPriceInclGstPaise: preset.suggestedSellingPricePaise,
+      buyingCostPaise: preset.suggestedBuyingCostPaise,
+      actualWeightGrams: preset.typicalUnitWeightGrams,
+      lengthCm: bag.lengthCm,
+      breadthCm: bag.breadthCm,
+      heightCm: bag.heightCm,
+      rtoBps: cat.defaultRtoPercent * 100,
+      customerReturnBps: cat.defaultReturnPercent * 100,
+      codShareBps: cat.defaultCodPercent * 100,
     });
   };
 
@@ -225,6 +237,9 @@ export function CalculatorForm({
       aria-label="Product and cost inputs"
       className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5"
     >
+      {/* Searchable 48-item quick-fill preset picker */}
+      <ProductPresetPicker onSelectPreset={handlePresetSelect} />
+
       {/* Top Product Name & Save row */}
       <div className="flex flex-col gap-3 border-b border-slate-200 pb-4 sm:flex-row sm:items-end">
         <div className="flex-1">
@@ -300,7 +315,11 @@ export function CalculatorForm({
             ))}
           </select>
           <p className="mt-1 text-xs text-slate-600">
-            {isUsingAutoGst ? (
+            {presetGstNote ? (
+              <span className="font-semibold text-teal-800">
+                {presetGstNote}
+              </span>
+            ) : isUsingAutoGst ? (
               <>
                 <span className="font-semibold text-teal-800">
                   Auto-selected {autoGstPercent}% for {categoryMeta.label}.
@@ -438,46 +457,103 @@ export function CalculatorForm({
 
         <div className="lg:col-span-2">
           <div className="flex items-center">
-            <label
-              htmlFor="poly-bag-size"
-              className="text-sm font-semibold text-slate-800"
-            >
-              Poly bag size
-            </label>
+            <span className="text-sm font-semibold text-slate-800">
+              Poly bag size (tap one)
+            </span>
             <HelpTip
               termKey="chargeable_weight"
               label="Explain volumetric and chargeable weight"
             />
           </div>
-          <select
-            id="poly-bag-size"
-            value={selectedPolySizeId}
-            onChange={(e) => {
-              const val = e.target.value;
-              if (val === "custom") {
-                setCustomDimensionsOpen(true);
-                return;
-              }
-              const preset = POLY_BAG_PRESETS.find((p) => p.id === val);
-              if (preset) {
-                setCustomDimensionsOpen(false);
-                onInputChange({
-                  ...input,
-                  lengthCm: preset.lengthCm,
-                  breadthCm: preset.breadthCm,
-                  heightCm: preset.heightCm,
-                });
-              }
-            }}
-            className="mt-1 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base text-slate-900 focus:border-teal-700 focus:outline-none"
+          <div
+            role="radiogroup"
+            aria-label="Poly bag size"
+            className="mt-1.5 grid grid-cols-2 gap-2 sm:grid-cols-5"
           >
-            {POLY_BAG_PRESETS.map((preset) => (
-              <option key={preset.id} value={preset.id}>
-                {preset.label}
-              </option>
-            ))}
-            <option value="custom">Custom size (enter L × B × H cm)</option>
-          </select>
+            {POLY_BAG_PRESETS.map((preset, idx) => {
+              const active = selectedPolySizeId === preset.id;
+              const iconScale = 18 + idx * 3;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => {
+                    setCustomDimensionsOpen(false);
+                    onInputChange({
+                      ...input,
+                      lengthCm: preset.lengthCm,
+                      breadthCm: preset.breadthCm,
+                      heightCm: preset.heightCm,
+                    });
+                  }}
+                  className={`flex flex-col items-start justify-between rounded-xl border p-2.5 text-left transition ${
+                    active
+                      ? "border-teal-700 bg-teal-50/90 shadow-[3px_3px_0px_#0f766e]"
+                      : "border-slate-300 bg-white hover:border-teal-600 hover:bg-slate-50"
+                  }`}
+                >
+                  <div className="flex w-full items-center justify-between gap-1">
+                    <span className="text-xs font-extrabold text-slate-900">
+                      {preset.shortName}
+                    </span>
+                    <svg
+                      width={iconScale}
+                      height={iconScale}
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      aria-hidden="true"
+                      className={active ? "text-teal-700" : "text-slate-500"}
+                    >
+                      <path
+                        d="M5 7h14l-1.2 13H6.2L5 7Z"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinejoin="round"
+                        fill="currentColor"
+                        fillOpacity="0.12"
+                      />
+                      <path
+                        d="M5 7l2-3h10l2 3"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </div>
+                  <p className="mt-1 text-[10px] leading-tight text-slate-600">
+                    {preset.examples}
+                  </p>
+                  <p className="mt-1 text-[10px] font-bold text-teal-800 tabular-nums">
+                    ~{preset.volumetricGrams} g vol
+                  </p>
+                </button>
+              );
+            })}
+
+            <button
+              type="button"
+              role="radio"
+              aria-checked={selectedPolySizeId === "custom"}
+              onClick={() => setCustomDimensionsOpen(true)}
+              className={`col-span-2 flex flex-col items-start justify-between rounded-xl border p-2.5 text-left transition sm:col-span-1 ${
+                selectedPolySizeId === "custom"
+                  ? "border-teal-700 bg-teal-50/90 shadow-[3px_3px_0px_#0f766e]"
+                  : "border-slate-300 bg-white hover:border-teal-600 hover:bg-slate-50"
+              }`}
+            >
+              <span className="text-xs font-extrabold text-slate-900">
+                Custom
+              </span>
+              <p className="mt-1 text-[10px] leading-tight text-slate-600">
+                Enter exact L × B × H cm
+              </p>
+              <p className="mt-1 text-[10px] font-bold text-slate-700">
+                Box / other
+              </p>
+            </button>
+          </div>
 
           {selectedPolySizeId === "custom" && (
             <div className="mt-2 grid grid-cols-3 gap-2">
@@ -544,7 +620,7 @@ export function CalculatorForm({
             </div>
           )}
 
-          <p className="mt-1 text-xs text-slate-600 tabular-nums">
+          <p className="mt-1.5 text-xs text-slate-600 tabular-nums">
             {input.lengthCm}×{input.breadthCm}×{input.heightCm} cm (volumetric{" "}
             {chargeable.volumetricWeightGrams.toLocaleString("en-IN")} g) →{" "}
             <span

@@ -1,6 +1,7 @@
 import type {
   CategoryMeta,
   PlatformId,
+  ProductRank,
   ProductScoreInput,
   ProductScoreResult,
   ProductSubScore,
@@ -195,6 +196,17 @@ export function computeProductScore(input: ProductScoreInput): ProductScoreResul
   ];
 
   const totalScore = subScores.reduce((acc, s) => acc + s.score, 0);
+  const rank: ProductRank =
+    profitMarginBps <= 0 || totalScore < 35
+      ? "F"
+      : totalScore >= 80 && profitMarginBps >= 2000
+        ? "S"
+        : totalScore >= 70
+          ? "A"
+          : totalScore >= 55
+            ? "B"
+            : "C";
+
   const gradeLabel =
     profitMarginBps <= 0
       ? "High risk"
@@ -207,6 +219,7 @@ export function computeProductScore(input: ProductScoreInput): ProductScoreResul
   return {
     totalScore,
     maxScore: 100,
+    rank,
     gradeLabel,
     subScores,
     disclaimer: PRODUCT_SCORE_DISCLAIMER,

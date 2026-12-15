@@ -5,9 +5,11 @@ import {
   computePurchaseGst,
   computeSaleGst,
   computeTcsAndTds,
+  resolveCategoryDefaultGstPercent,
 } from "./gst";
 import {
   computeChargeableWeight,
+  findPolyBagPuffWarning,
   findShippingSlabWarning,
   lookupShippingFee,
 } from "./shipping";
@@ -20,6 +22,7 @@ import type {
   CollectionFeeBand,
   CommissionBand,
   MissingFeeItem,
+  PackSimulationItem,
   PlatformFeeOverrides,
   PlatformId,
   PlatformProfitResult,
@@ -641,6 +644,21 @@ export function calculatePlatformProfit(
           potentialSavingsPaise: slabWarn.savingsPaise,
         });
       }
+
+      const puffWarn = findPolyBagPuffWarning(
+        chargeableWeight.chargeableWeightGrams,
+        shippingTable,
+        input.shippingZone
+      );
+      if (puffWarn) {
+        warnings.push({
+          code: "polybag_puff_risk",
+          severity: "warning",
+          title: `430–500 g poly-bag scanner danger zone (${puffWarn.currentGrams} g)`,
+          message: `On ${rateCard.platformName}, a puffed or loose poly bag near 500 g can get scanned into the 1 kg slab (+${formatRupeesForWarning(puffWarn.extraSlabCostPaise)} extra shipping). Fold and tape the poly bag flat and tight.`,
+          potentialSavingsPaise: puffWarn.extraSlabCostPaise,
+        });
+      }
     }
   }
 
@@ -756,4 +774,101 @@ export function calculateAllPlatforms(
     bestPlatform,
     anyPlaceholderInUse,
   };
+}
+
+/**
+ * Compares 1 pc vs Pack of 2 vs Pack of 3 sharing one shipping fee.
+ * Lightweight packs (e.g. 2x200g or 3x140g) stay under 500g in a Medium poly bag.
+ */
+export function simulateComboPacks(params: {
+  singleUnitInput: CalculatorInput;
+  rateCards: Record<PlatformId, RateCard>;
+  taxConfig: TaxConfig;
+  overridesByPlatform?: Partial<Record<PlatformId, PlatformFeeOverrides>>;
+  categoryMeta?: CategoryMeta;
+}): PackSimulationItem[] {
+  const {
+    singleUnitInput,
+    rateCards,
+    taxConfig,
+    overridesByPlatform,
+    categoryMeta,
+  } = params;
+
+  const packSpecs: Array<{
+    packCount: 1 | 2 | 3;
+    discountMultiplier: number;
+    extraPackPaise: number;
+  }> = [
+    { packCount: 1, discountMultiplier: 1.0, extraPackPaise: 0 },
+    { packCount: 2, discountMultiplier: 0.95, extraPackPaise: 500 },
+    { packCount: 3, discountMultiplier: 0.92, extraPackPaise: 1000 },
+  ];
+
+  return packSpecs.map(({ packCount, discountMultiplier, extraPackPaise }) => {
+    let inputUsed: CalculatorInput;
+
+    if (packCount === 1) {
+      inputUsed = singleUnitInput;
+    } else {
+      const packSellingPricePaise =
+        Math.round(
+          (singleUnitInput.sellingPriceInclGstPaise *
+            packCount *
+            discountMultiplier) /
+            100
+        ) * 100;
+      const packDiscountPaise = singleUnitInput.discountPaise * packCount;
+      const packWeightGrams = singleUnitInput.actualWeightGrams * packCount;
+
+      // Use Medium (28x22x4 = 493g vol) if <= 500g, otherwise Large (35x28x5 = 980g vol)
+      const targetL = packWeightGrams <= 500 ? 28 : 35;
+      const targetB = packWeightGrams <= 500 ? 22 : 28;
+      const targetH = packWeightGrams <= 500 ? 4 : 5;
+
+      const productGstPercent = categoryMeta
+        ? resolveCategoryDefaultGstPercent(
+            categoryMeta,
+            Math.max(0, packSellingPricePaise - packDiscountPaise),
+            taxConfig
+          )
+        : singleUnitInput.productGstPercent;
+
+      inputUsed = {
+        ...singleUnitInput,
+        sellingPriceInclGstPaise: packSellingPricePaise,
+        discountPaise: packDiscountPaise,
+        productGstPercent,
+        buyingCostPaise: singleUnitInput.buyingCostPaise * packCount,
+        packagingCostPaise: singleUnitInput.packagingCostPaise + extraPackPaise,
+        actualWeightGrams: packWeightGrams,
+        lengthCm: Math.max(singleUnitInput.lengthCm, targetL),
+        breadthCm: Math.max(singleUnitInput.breadthCm, targetB),
+        heightCm: Math.max(singleUnitInput.heightCm, targetH),
+      };
+    }
+
+    const summary = calculateAllPlatforms(
+      inputUsed,
+      rateCards,
+      taxConfig,
+      overridesByPlatform,
+      categoryMeta
+    );
+    const bestRes = summary.bestPlatform
+      ? summary.results[summary.bestPlatform]
+      : summary.results.amazon;
+    const chargeable = bestRes.chargeableWeight.chargeableWeightGrams;
+
+    return {
+      packCount,
+      packSellingPricePaise: bestRes.effectiveSellingPricePaise,
+      packWeightGrams: chargeable,
+      bestPlatform: summary.bestPlatform,
+      bestRealProfitPaise: bestRes.realProfitPaise,
+      profitPerUnitPaise: Math.round(bestRes.realProfitPaise / packCount),
+      staysUnder500g: chargeable <= 500,
+      inputUsed,
+    };
+  });
 }

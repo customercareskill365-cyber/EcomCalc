@@ -5,8 +5,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowUpRight, Layers, PlusCircle, Trash2 } from "lucide-react";
 import { PlaceholderBanner } from "@/components/PlaceholderBanner";
+import { RankBadge } from "@/components/RankBadge";
 import { TaxDisclaimerFooter } from "@/components/TaxDisclaimerFooter";
+import { computeProductScore } from "@/engine/productScore";
 import { calculateAllPlatforms } from "@/engine/profit";
+import { findShippingSlabWarning } from "@/engine/shipping";
 import { createDefaultCalculatorInput, createDefaultDraftState } from "@/lib/defaults";
 import { formatBpsAsPercent, formatINR, formatIsoDateShort } from "@/lib/format";
 import { PLATFORM_ORDER, RATE_CARDS, TAX_CONFIG, getCategoryById } from "@/lib/rateCards";
@@ -46,7 +49,28 @@ export default function ComparePage() {
         product.overridesByPlatform,
         cat
       );
-      return { product, category: cat, summary };
+      const bestPlatform = summary.bestPlatform ?? "meesho";
+      const bestRes = summary.results[bestPlatform];
+      const slabWarn = findShippingSlabWarning(
+        bestRes.chargeableWeight.chargeableWeightGrams,
+        RATE_CARDS[bestPlatform].shippingByFulfilment[bestRes.fulfilmentId],
+        product.input.shippingZone,
+        100
+      );
+      const score = computeProductScore({
+        categoryMeta: cat,
+        platform: bestPlatform,
+        sellingPriceInclGstPaise: product.input.sellingPriceInclGstPaise,
+        chargeableWeight: bestRes.chargeableWeight,
+        shippingSlabWarning: slabWarn,
+        profitMarginBps: bestRes.profitMarginBps,
+        fragility: cat.defaultFragility,
+        competitionRating: 3,
+        demandRating: 4,
+        expectedRtoBpsOverride: product.input.rtoBps,
+        codShareBpsOverride: product.input.codShareBps,
+      });
+      return { product, category: cat, summary, rank: score.rank };
     });
   }, [products]);
 
@@ -159,7 +183,7 @@ export default function ComparePage() {
         </div>
       ) : (
         <div className="space-y-4">
-          {evaluated.map(({ product, category, summary }) => {
+          {evaluated.map(({ product, category, summary, rank }) => {
             const best = summary.bestPlatform
               ? summary.results[summary.bestPlatform]
               : null;
@@ -170,9 +194,12 @@ export default function ComparePage() {
               >
                 <div className="flex flex-col gap-3 border-b border-slate-100 pb-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <h2 className="text-lg font-bold text-slate-900">
-                      {product.name}
-                    </h2>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="text-lg font-bold text-slate-900">
+                        {product.name}
+                      </h2>
+                      <RankBadge rank={rank} size="sm" />
+                    </div>
                     <p className="text-xs text-slate-600 tabular-nums">
                       {category.label} · Sell{" "}
                       {formatINR(product.input.sellingPriceInclGstPaise)} · Cost{" "}

@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
+import { AnimeMascotCoach } from "@/components/AnimeMascotCoach";
 import { CalculatorForm } from "@/components/CalculatorForm";
+import { ComboAndStressBar } from "@/components/ComboAndStressBar";
 import { FeeOverrideModal } from "@/components/FeeOverrideModal";
 import { PlaceholderBanner } from "@/components/PlaceholderBanner";
 import { PlatformCards } from "@/components/PlatformCards";
@@ -11,9 +13,13 @@ import { TargetPriceSolver } from "@/components/TargetPriceSolver";
 import { TaxDisclaimerFooter } from "@/components/TaxDisclaimerFooter";
 import { WarningsBanner } from "@/components/WarningsBanner";
 import { WaterfallChart as WaterfallChartSection } from "@/components/WaterfallChart";
+import { computeProductScore } from "@/engine/productScore";
 import { calculateAllPlatforms } from "@/engine/profit";
+import { findShippingSlabWarning } from "@/engine/shipping";
 import type {
   CalculatorInput,
+  FragilityLevel,
+  PackSimulationItem,
   PlatformFeeOverrides,
   PlatformId,
 } from "@/engine/types";
@@ -37,6 +43,9 @@ export default function CalculatorPage() {
     null
   );
   const [justSaved, setJustSaved] = useState(false);
+  const [stressTestActive, setStressTestActive] = useState(false);
+  const [activePackBackup, setActivePackBackup] =
+    useState<CalculatorInput | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -61,17 +70,61 @@ export default function CalculatorPage() {
     [draft.input.categoryId]
   );
 
+  const evaluatedInput = useMemo<CalculatorInput>(() => {
+    if (!stressTestActive) return draft.input;
+    return {
+      ...draft.input,
+      rtoBps: Math.min(10000, draft.input.rtoBps + 1000),
+      customerReturnBps: Math.min(10000, draft.input.customerReturnBps + 300),
+    };
+  }, [draft.input, stressTestActive]);
+
   const summary = useMemo(
     () =>
       calculateAllPlatforms(
-        draft.input,
+        evaluatedInput,
         RATE_CARDS,
         TAX_CONFIG,
         draft.overridesByPlatform,
         categoryMeta
       ),
-    [draft.input, draft.overridesByPlatform, categoryMeta]
+    [evaluatedInput, draft.overridesByPlatform, categoryMeta]
   );
+
+  const bestPlatformId: PlatformId = summary.bestPlatform ?? "meesho";
+  const bestResult = summary.results[bestPlatformId];
+
+  const bestScoreResult = useMemo(() => {
+    const card = RATE_CARDS[bestPlatformId];
+    const table = card.shippingByFulfilment[bestResult.fulfilmentId];
+    const slabWarn = findShippingSlabWarning(
+      bestResult.chargeableWeight.chargeableWeightGrams,
+      table,
+      evaluatedInput.shippingZone,
+      100
+    );
+    return computeProductScore({
+      categoryMeta,
+      platform: bestPlatformId,
+      sellingPriceInclGstPaise: evaluatedInput.sellingPriceInclGstPaise,
+      chargeableWeight: bestResult.chargeableWeight,
+      shippingSlabWarning: slabWarn,
+      profitMarginBps: bestResult.profitMarginBps,
+      fragility: draft.fragility,
+      competitionRating: draft.competitionRating,
+      demandRating: draft.demandRating,
+      expectedRtoBpsOverride: evaluatedInput.rtoBps,
+      codShareBpsOverride: evaluatedInput.codShareBps,
+    });
+  }, [
+    bestPlatformId,
+    bestResult,
+    categoryMeta,
+    evaluatedInput,
+    draft.fragility,
+    draft.competitionRating,
+    draft.demandRating,
+  ]);
 
   const combinedWarnings = useMemo(() => {
     return [
@@ -82,10 +135,35 @@ export default function CalculatorPage() {
   }, [summary]);
 
   const handleInputChange = (nextInput: CalculatorInput) => {
+    setActivePackBackup(null);
     setDraft((prev) => ({
       ...prev,
       input: nextInput,
     }));
+  };
+
+  const handleFragilityChange = (fragility: FragilityLevel) => {
+    setDraft((prev) => ({
+      ...prev,
+      fragility,
+    }));
+  };
+
+  const handleApplyComboPack = (item: PackSimulationItem) => {
+    setActivePackBackup((prev) => prev ?? draft.input);
+    setDraft((prev) => ({
+      ...prev,
+      input: item.inputUsed,
+    }));
+  };
+
+  const handleRestoreSinglePack = () => {
+    if (!activePackBackup) return;
+    setDraft((prev) => ({
+      ...prev,
+      input: activePackBackup,
+    }));
+    setActivePackBackup(null);
   };
 
   const handleSaveOverride = (
@@ -147,11 +225,30 @@ export default function CalculatorPage() {
         }
         input={draft.input}
         onInputChange={handleInputChange}
+        onFragilityChange={handleFragilityChange}
         onSaveProduct={handleSaveProduct}
         justSaved={justSaved}
       />
 
+      <AnimeMascotCoach
+        bestResult={bestResult}
+        warnings={combinedWarnings}
+        rank={bestScoreResult.rank}
+        stressTestActive={stressTestActive}
+      />
+
       <WarningsBanner warnings={combinedWarnings} />
+
+      <ComboAndStressBar
+        baseInput={draft.input}
+        overridesByPlatform={draft.overridesByPlatform}
+        categoryMeta={categoryMeta}
+        stressTestActive={stressTestActive}
+        onToggleStressTest={setStressTestActive}
+        activePackBackup={activePackBackup}
+        onApplyComboPack={handleApplyComboPack}
+        onRestoreSinglePack={handleRestoreSinglePack}
+      />
 
       <PlatformCards
         results={summary.results}
@@ -166,7 +263,7 @@ export default function CalculatorPage() {
       />
 
       <TargetPriceSolver
-        baseInput={draft.input}
+        baseInput={evaluatedInput}
         overridesByPlatform={draft.overridesByPlatform}
         categoryMeta={categoryMeta}
         onApplySellingPrice={(pricePaise, gstPercent) =>

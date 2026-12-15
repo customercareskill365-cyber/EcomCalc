@@ -193,7 +193,12 @@ export interface WaterfallStep {
 }
 
 export interface CalcWarning {
-  code: "fee_band_edge" | "gst_2500_threshold" | "shipping_slab_near" | "missing_fee";
+  code:
+    | "fee_band_edge"
+    | "gst_2500_threshold"
+    | "shipping_slab_near"
+    | "polybag_puff_risk"
+    | "missing_fee";
   severity: "warning" | "info";
   title: string;
   message: string;
@@ -324,11 +329,25 @@ export interface ProductSubScore {
   detail: string;
 }
 
+export type ProductRank = "S" | "A" | "B" | "C" | "F";
+
 export interface ProductScoreResult {
   totalScore: number;
   maxScore: 100;
+  rank: ProductRank;
   gradeLabel: "Strong fit" | "Moderate risk" | "High risk";
   subScores: ProductSubScore[];
   disclaimer: string;
   sources: CategorySource[];
+}
+
+export interface PackSimulationItem {
+  packCount: 1 | 2 | 3;
+  packSellingPricePaise: number;
+  packWeightGrams: number;
+  bestPlatform: PlatformId | null;
+  bestRealProfitPaise: number;
+  profitPerUnitPaise: number;
+  staysUnder500g: boolean;
+  inputUsed: CalculatorInput;
 }
