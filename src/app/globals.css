@@ -12,14 +12,29 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-html,
-body {
-  color: var(--foreground);
-  font-family: var(--font-sans);
+html {
+  background-color: #1e293b;
   overflow-x: hidden;
 }
 
 body {
+  position: relative;
+  isolation: isolate;
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  background: transparent;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* GPU-composited fixed anime backdrop prevents Android scroll repaint jank */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  transform: translateZ(0);
   background-color: #1e293b;
   background-image:
     radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px),
@@ -32,8 +47,20 @@ body {
     url("/images/anime-bg.jpg");
   background-size: 14px 14px, 100% 100%, cover;
   background-position: 0 0, 0 0, center bottom;
-  background-attachment: scroll, fixed, fixed;
   background-repeat: repeat, no-repeat, no-repeat;
+  background-attachment: scroll;
+}
+
+a,
+button,
+input,
+select,
+textarea,
+label,
+[role="radio"],
+[role="switch"] {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 /* Cel-shaded anime card depth without altering fonts or text */
@@ -45,6 +72,16 @@ main footer.rounded-xl {
   backdrop-filter: blur(10px);
   border-color: rgba(15, 23, 42, 0.16);
   box-shadow: 4px 4px 0px rgba(15, 23, 42, 0.16);
+}
+
+@media (max-width: 639px) {
+  main section.rounded-2xl,
+  main article.rounded-2xl,
+  main div.rounded-2xl.bg-white,
+  main footer.rounded-xl {
+    background-color: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(6px);
+  }
 }
 
 /* Keep top page heading readable over the vibrant anime sky */

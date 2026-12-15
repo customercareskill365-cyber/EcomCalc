@@ -1,4 +1,4 @@
-const CACHE_NAME = "ecomcalc-pwa-v2";
+const CACHE_NAME = "ecomcalc-pwa-v3";
 
 const PRECACHE_URLS = [
   "/",
@@ -7,8 +7,11 @@ const PRECACHE_URLS = [
   "/calendar/",
   "/guide/",
   "/manifest.webmanifest",
+  "/favicon.ico",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
+  "/icons/icon-maskable-192.png",
+  "/icons/icon-maskable-512.png",
   "/icons/icon.svg",
   "/images/anime-bg.jpg",
   "/images/anime-logo.png",
@@ -17,11 +20,24 @@ const PRECACHE_URLS = [
   "/images/mascot-shock.webp"
 ];
 
+const OPTIONAL_PRECACHE_URLS = [
+  "/index.txt",
+  "/compare/index.txt",
+  "/score/index.txt",
+  "/calendar/index.txt",
+  "/guide/index.txt"
+];
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE_URLS))
+      .then(async (cache) => {
+        await cache.addAll(PRECACHE_URLS);
+        await Promise.allSettled(
+          OPTIONAL_PRECACHE_URLS.map((url) => cache.add(url))
+        );
+      })
       .then(() => self.skipWaiting())
   );
 });
@@ -53,7 +69,7 @@ self.addEventListener("fetch", (event) => {
   }
 
   // Network-first for HTML navigations so fresh content arrives when online,
-  // falling back cleanly to cached pages when offline.
+  // falling back cleanly across query-string / trailing-slash variants when offline.
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
@@ -67,6 +83,17 @@ self.addEventListener("fetch", (event) => {
         .catch(async () => {
           const cached = await caches.match(request);
           if (cached) return cached;
+          const ignoredSearch = await caches.match(request, {
+            ignoreSearch: true
+          });
+          if (ignoredSearch) return ignoredSearch;
+          const normPath = url.pathname.endsWith("/")
+            ? url.pathname
+            : `${url.pathname}/`;
+          const normMatch = await caches.match(normPath, {
+            ignoreSearch: true
+          });
+          if (normMatch) return normMatch;
           const fallback = await caches.match("/");
           return fallback || Response.error();
         })
@@ -74,7 +101,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Stale-while-revalidate for JS, CSS, JSON, fonts, and images
+  // Stale-while-revalidate for JS, CSS, JSON, RSC payloads, fonts, and images
   event.respondWith(
     caches.match(request).then((cached) => {
       const networkFetch = fetch(request)
@@ -85,7 +112,13 @@ self.addEventListener("fetch", (event) => {
           }
           return response;
         })
-        .catch(() => cached || Response.error());
+        .catch(async () => {
+          if (cached) return cached;
+          const fallbackMatch = await caches.match(request, {
+            ignoreSearch: true
+          });
+          return fallbackMatch || Response.error();
+        });
 
       return cached || networkFetch;
     })

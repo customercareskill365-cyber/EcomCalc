@@ -77,11 +77,13 @@ export function ProductPresetPicker({
         <input
           id="preset-search"
           type="text"
+          enterKeyHint="search"
+          autoComplete="off"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search exact item: pasta, kurti, soap, serum, book, necklace, cable..."
           aria-label="Search 48 starter product presets"
-          className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white pl-9 pr-9 text-sm text-slate-900 placeholder:text-slate-500 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20"
+          className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white pl-9 pr-9 text-base text-slate-900 placeholder:text-slate-500 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20 sm:text-sm"
         />
         {query && (
           <button
@@ -100,7 +102,7 @@ export function ProductPresetPicker({
         <div
           role="region"
           aria-label="Matching starter products"
-          className="mt-2 max-h-60 divide-y divide-slate-100 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-sm"
+          className="mt-2 max-h-60 divide-y divide-slate-100 overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white shadow-sm"
         >
           {matches.length === 0 ? (
             <p className="px-3 py-3 text-xs text-slate-600">
@@ -113,7 +115,7 @@ export function ProductPresetPicker({
                 key={preset.id}
                 type="button"
                 onClick={() => handlePick(preset)}
-                className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-xs hover:bg-teal-50"
+                className="flex min-h-[44px] w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-xs hover:bg-teal-50"
               >
                 <div>
                   <p className="font-bold text-slate-900">{preset.name}</p>
@@ -148,7 +150,7 @@ export function ProductPresetPicker({
               key={preset.id}
               type="button"
               onClick={() => handlePick(preset)}
-              className={`inline-flex min-h-[32px] items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold transition ${
+              className={`inline-flex min-h-[36px] items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold transition ${
                 isSelected
                   ? "border-teal-700 bg-teal-700 text-white"
                   : "border-slate-300 bg-white text-slate-800 hover:border-teal-600 hover:bg-teal-50"

@@ -377,7 +377,7 @@ export function CalculatorForm({
             valuePaise={input.buyingCostPaise}
             onChangePaise={(val) => updateField("buyingCostPaise", val)}
           />
-          <label className="mt-2 inline-flex min-h-[36px] cursor-pointer items-center gap-2 text-sm font-medium text-slate-700">
+          <label className="mt-2 inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-sm font-medium text-slate-700">
             <input
               type="checkbox"
               checked={input.hasPurchaseGstBill}
@@ -574,7 +574,7 @@ export function CalculatorForm({
                       Math.max(0, Number.parseFloat(e.target.value || "0"))
                     )
                   }
-                  className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-900 tabular-nums focus:border-teal-700 focus:outline-none"
+                  className="min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3 text-base font-semibold text-slate-900 tabular-nums focus:border-teal-700 focus:outline-none sm:min-h-[44px] sm:text-sm"
                 />
               </div>
               <div>
@@ -594,7 +594,7 @@ export function CalculatorForm({
                       Math.max(0, Number.parseFloat(e.target.value || "0"))
                     )
                   }
-                  className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-900 tabular-nums focus:border-teal-700 focus:outline-none"
+                  className="min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3 text-base font-semibold text-slate-900 tabular-nums focus:border-teal-700 focus:outline-none sm:min-h-[44px] sm:text-sm"
                 />
               </div>
               <div>
@@ -614,7 +614,7 @@ export function CalculatorForm({
                       Math.max(0, Number.parseFloat(e.target.value || "0"))
                     )
                   }
-                  className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-900 tabular-nums focus:border-teal-700 focus:outline-none"
+                  className="min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3 text-base font-semibold text-slate-900 tabular-nums focus:border-teal-700 focus:outline-none sm:min-h-[44px] sm:text-sm"
                 />
               </div>
             </div>
@@ -653,14 +653,14 @@ export function CalculatorForm({
               </option>
             ))}
           </select>
-          <label className="mt-2 inline-flex min-h-[36px] cursor-pointer items-center gap-2 text-xs font-medium text-slate-700">
+          <label className="mt-2 inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-xs font-medium text-slate-700">
             <input
               type="checkbox"
               checked={input.shipWithinStateOnly}
               onChange={(e) =>
                 updateField("shipWithinStateOnly", e.target.checked)
               }
-              className="h-4 w-4 rounded border-slate-300 text-teal-700"
+              className="h-5 w-5 rounded border-slate-300 text-teal-700"
             />
             <span>Ship within my state only</span>
           </label>
@@ -840,7 +840,7 @@ export function CalculatorForm({
                       id={`fulfilment-${platform}`}
                       value={selectedMode}
                       onChange={(e) => updateFulfilment(platform, e.target.value)}
-                      className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900"
+                      className="mt-1 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3 text-base text-slate-900 sm:min-h-[44px] sm:text-sm"
                     >
                       {card.fulfilmentModes.map((mode) => (
                         <option key={mode.id} value={mode.id}>

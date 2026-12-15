@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { RotateCcw, X } from "lucide-react";
 import type { PlatformFeeOverrides, PlatformId, RateCard } from "@/engine/types";
 import { paiseToRupeeNumber, rupeesToPaise } from "@/lib/format";
@@ -51,6 +52,19 @@ export function FeeOverrideModal({
       : ""
   );
 
+  useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [onClose]);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const parseOptPercentBps = (raw: string): number | null => {
@@ -82,14 +96,23 @@ export function FeeOverrideModal({
     onClose();
   };
 
-  return (
+  if (typeof document === "undefined") {
+    return null;
+  }
+
+  return createPortal(
     <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="override-modal-title"
       className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 p-0 sm:items-center sm:p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
-      <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-white p-5 shadow-2xl sm:rounded-2xl">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="override-modal-title"
+        className="max-h-[85dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-2xl bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] shadow-2xl sm:rounded-2xl"
+      >
         <div className="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
           <div>
             <h2
@@ -266,6 +289,7 @@ export function FeeOverrideModal({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

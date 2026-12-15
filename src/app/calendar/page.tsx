@@ -41,7 +41,7 @@ export default function CalendarPage() {
             id="calendar-cat-filter"
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
-            className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-900"
+            className="mt-1 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3 text-base font-semibold text-slate-900 sm:min-h-[44px] sm:text-sm"
           >
             <option value="all">All categories (12 months)</option>
             {CATEGORIES_DATA.categories.map((cat) => (

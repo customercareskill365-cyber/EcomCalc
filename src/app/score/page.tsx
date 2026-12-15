@@ -230,7 +230,7 @@ export default function ProductScorePage() {
               onChange={(e) =>
                 setDraft((prev) => ({ ...prev, productName: e.target.value }))
               }
-              className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900"
+              className="mt-1 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3 text-base text-slate-900 sm:min-h-[44px] sm:text-sm"
             />
           </div>
 
@@ -265,7 +265,7 @@ export default function ProductScorePage() {
                   }));
                 }
               }}
-              className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-900 tabular-nums"
+              className="mt-1 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3 text-base font-semibold text-slate-900 tabular-nums sm:min-h-[44px] sm:text-sm"
             />
           </div>
 
@@ -294,7 +294,7 @@ export default function ProductScorePage() {
                   }));
                 }
               }}
-              className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-900 tabular-nums"
+              className="mt-1 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3 text-base font-semibold text-slate-900 tabular-nums sm:min-h-[44px] sm:text-sm"
             />
           </div>
 
@@ -317,7 +317,7 @@ export default function ProductScorePage() {
                   },
                 }))
               }
-              className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900"
+              className="mt-1 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3 text-base text-slate-900 sm:min-h-[44px] sm:text-sm"
             >
               <option value="local">Local (same city, e.g. Chennai)</option>
               <option value="regional">Regional (nearby states)</option>
@@ -338,7 +338,7 @@ export default function ProductScorePage() {
               id="score-platform"
               value={platform}
               onChange={(e) => setPlatform(e.target.value as PlatformId)}
-              className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-900"
+              className="mt-1 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3 text-base font-semibold text-slate-900 sm:min-h-[44px] sm:text-sm"
             >
               {PLATFORM_ORDER.map((p) => (
                 <option key={p} value={p}>
@@ -384,7 +384,7 @@ export default function ProductScorePage() {
                   };
                 });
               }}
-              className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900"
+              className="mt-1 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3 text-base text-slate-900 sm:min-h-[44px] sm:text-sm"
             >
               {CATEGORIES_DATA.categories.map((cat) => (
                 <option key={cat.id} value={cat.id}>
@@ -410,7 +410,7 @@ export default function ProductScorePage() {
                   fragility: e.target.value as FragilityLevel,
                 }))
               }
-              className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900"
+              className="mt-1 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3 text-base text-slate-900 sm:min-h-[44px] sm:text-sm"
             >
               <option value="low">Low (fabric, books, plastic)</option>
               <option value="medium">Medium (metal, jewelry)</option>
@@ -439,7 +439,7 @@ export default function ProductScorePage() {
                     | 5,
                 }))
               }
-              className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900"
+              className="mt-1 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3 text-base text-slate-900 sm:min-h-[44px] sm:text-sm"
             >
               <option value={1}>1 — Very crowded</option>
               <option value={2}>2 — High competition</option>
@@ -470,7 +470,7 @@ export default function ProductScorePage() {
                     | 5,
                 }))
               }
-              className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900"
+              className="mt-1 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3 text-base text-slate-900 sm:min-h-[44px] sm:text-sm"
             >
               <option value={1}>1 — Off-season / low</option>
               <option value={2}>2 — Slow steady</option>
@@ -483,12 +483,12 @@ export default function ProductScorePage() {
 
         {/* Interconnected COD / RTO / Weight Row */}
         <div className="flex flex-col gap-3 border-t border-slate-100 pt-3 sm:flex-row sm:items-center sm:justify-between">
-          <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-800">
+          <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-xs font-semibold text-slate-800">
             <input
               type="checkbox"
               checked={useAutoPlatformBenchmarks}
               onChange={(e) => setUseAutoPlatformBenchmarks(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 text-teal-700"
+              className="h-5 w-5 rounded border-slate-300 text-teal-700"
             />
             <span>
               Auto-adjust COD % &amp; RTO % by platform ({RATE_CARDS[platform].platformName}) and category
@@ -515,7 +515,7 @@ export default function ProductScorePage() {
                     },
                   }))
                 }
-                className="min-h-[36px] w-20 rounded-lg border border-slate-300 px-2 font-semibold text-slate-900 tabular-nums"
+                className="min-h-[44px] w-20 rounded-lg border border-slate-300 bg-white px-2 text-base font-semibold text-slate-900 tabular-nums sm:text-sm"
               />
             </label>
 
@@ -525,6 +525,7 @@ export default function ProductScorePage() {
                   <span>COD %:</span>
                   <input
                     type="number"
+                    inputMode="decimal"
                     min="0"
                     max="100"
                     value={draft.input.codShareBps / 100}
@@ -543,7 +544,7 @@ export default function ProductScorePage() {
                         }));
                       }
                     }}
-                    className="min-h-[36px] w-16 rounded-lg border border-slate-300 px-2 font-semibold text-slate-900 tabular-nums"
+                    className="min-h-[44px] w-16 rounded-lg border border-slate-300 bg-white px-2 text-base font-semibold text-slate-900 tabular-nums sm:text-sm"
                   />
                 </label>
 
@@ -551,6 +552,7 @@ export default function ProductScorePage() {
                   <span>RTO %:</span>
                   <input
                     type="number"
+                    inputMode="decimal"
                     min="0"
                     max="100"
                     value={draft.input.rtoBps / 100}
@@ -569,7 +571,7 @@ export default function ProductScorePage() {
                         }));
                       }
                     }}
-                    className="min-h-[36px] w-16 rounded-lg border border-slate-300 px-2 font-semibold text-slate-900 tabular-nums"
+                    className="min-h-[44px] w-16 rounded-lg border border-slate-300 bg-white px-2 text-base font-semibold text-slate-900 tabular-nums sm:text-sm"
                   />
                 </label>
               </>
