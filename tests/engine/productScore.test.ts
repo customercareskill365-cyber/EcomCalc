@@ -79,4 +79,60 @@ describe("productScore.ts", () => {
     expect(riskyItem.totalScore).toBeLessThan(safeItem.totalScore);
     expect(riskyItem.gradeLabel).toBe("High risk");
   });
+
+  it("interconnects platform COD share with RTO risk and caps negative-margin products at High risk", () => {
+    const amazonBooks = computeProductScore({
+      categoryMeta: booksCategory,
+      platform: "amazon",
+      sellingPriceInclGstPaise: 49900,
+      chargeableWeight: {
+        actualWeightGrams: 350,
+        volumetricWeightGrams: 250,
+        chargeableWeightGrams: 350,
+        isVolumetric: false,
+      },
+      shippingSlabWarning: null,
+      profitMarginBps: 2500,
+      fragility: "low",
+      competitionRating: 4,
+      demandRating: 4,
+    });
+
+    const meeshoBooks = computeProductScore({
+      categoryMeta: booksCategory,
+      platform: "meesho",
+      sellingPriceInclGstPaise: 49900,
+      chargeableWeight: {
+        actualWeightGrams: 350,
+        volumetricWeightGrams: 250,
+        chargeableWeightGrams: 350,
+        isVolumetric: false,
+      },
+      shippingSlabWarning: null,
+      profitMarginBps: 2500,
+      fragility: "low",
+      competitionRating: 4,
+      demandRating: 4,
+    });
+
+    expect(meeshoBooks.totalScore).toBeLessThan(amazonBooks.totalScore);
+
+    const losingProduct = computeProductScore({
+      categoryMeta: booksCategory,
+      platform: "amazon",
+      sellingPriceInclGstPaise: 49900,
+      chargeableWeight: {
+        actualWeightGrams: 350,
+        volumetricWeightGrams: 250,
+        chargeableWeightGrams: 350,
+        isVolumetric: false,
+      },
+      shippingSlabWarning: null,
+      profitMarginBps: -200,
+      fragility: "low",
+      competitionRating: 5,
+      demandRating: 5,
+    });
+    expect(losingProduct.gradeLabel).toBe("High risk");
+  });
 });

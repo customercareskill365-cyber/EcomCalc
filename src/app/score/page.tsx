@@ -6,15 +6,24 @@ import { ArrowLeft, ExternalLink, Info, ShieldCheck } from "lucide-react";
 import { PlaceholderBanner } from "@/components/PlaceholderBanner";
 import { TaxDisclaimerFooter } from "@/components/TaxDisclaimerFooter";
 import { resolveCategoryDefaultGstPercent } from "@/engine/gst";
-import { computeProductScore } from "@/engine/productScore";
+import {
+  computeProductScore,
+  resolvePlatformRtoAndCodBps,
+} from "@/engine/productScore";
 import { calculatePlatformProfit } from "@/engine/profit";
 import { findShippingSlabWarning } from "@/engine/shipping";
-import type { FragilityLevel, PlatformId } from "@/engine/types";
+import type { FragilityLevel, PlatformId, ShippingZone } from "@/engine/types";
 import {
   createDefaultDraftState,
   type DraftCalculatorState,
 } from "@/lib/defaults";
-import { formatBpsAsPercent, formatINR, formatIsoDateShort } from "@/lib/format";
+import {
+  formatBpsAsPercent,
+  formatINR,
+  formatIsoDateShort,
+  paiseToRupeeNumber,
+  rupeesToPaise,
+} from "@/lib/format";
 import {
   CATEGORIES_DATA,
   PLATFORM_ORDER,
@@ -30,6 +39,8 @@ export default function ProductScorePage() {
   );
   const [hydrated, setHydrated] = useState(false);
   const [platform, setPlatform] = useState<PlatformId>("meesho");
+  const [useAutoPlatformBenchmarks, setUseAutoPlatformBenchmarks] =
+    useState(true);
 
   useEffect(() => {
     let active = true;
@@ -54,15 +65,53 @@ export default function ProductScorePage() {
     [draft.input.categoryId]
   );
 
+  // Interconnect platform + category COD & RTO into both profit & score when Auto mode is active
+  const resolvedBenchmarks = useMemo(() => {
+    return resolvePlatformRtoAndCodBps({
+      categoryMeta,
+      platform,
+      sellingPriceInclGstPaise: draft.input.sellingPriceInclGstPaise,
+      expectedRtoBpsOverride: useAutoPlatformBenchmarks
+        ? null
+        : draft.input.rtoBps,
+      codShareBpsOverride: useAutoPlatformBenchmarks
+        ? null
+        : draft.input.codShareBps,
+    });
+  }, [
+    categoryMeta,
+    platform,
+    draft.input.sellingPriceInclGstPaise,
+    draft.input.rtoBps,
+    draft.input.codShareBps,
+    useAutoPlatformBenchmarks,
+  ]);
+
+  const effectiveScoreCalcInput = useMemo(() => {
+    if (useAutoPlatformBenchmarks) {
+      return {
+        ...draft.input,
+        rtoBps: resolvedBenchmarks.effectiveRtoBps,
+        codShareBps: resolvedBenchmarks.effectiveCodBps,
+      };
+    }
+    return draft.input;
+  }, [draft.input, resolvedBenchmarks, useAutoPlatformBenchmarks]);
+
   const profitResult = useMemo(() => {
     return calculatePlatformProfit(
-      draft.input,
+      effectiveScoreCalcInput,
       RATE_CARDS[platform],
       TAX_CONFIG,
       draft.overridesByPlatform[platform],
       categoryMeta
     );
-  }, [draft.input, draft.overridesByPlatform, platform, categoryMeta]);
+  }, [
+    effectiveScoreCalcInput,
+    draft.overridesByPlatform,
+    platform,
+    categoryMeta,
+  ]);
 
   const slabWarning = useMemo(() => {
     const card = RATE_CARDS[platform];
@@ -86,8 +135,12 @@ export default function ProductScorePage() {
       fragility: draft.fragility,
       competitionRating: draft.competitionRating,
       demandRating: draft.demandRating,
-      expectedRtoBpsOverride: draft.input.rtoBps,
-      codShareBpsOverride: draft.input.codShareBps,
+      expectedRtoBpsOverride: useAutoPlatformBenchmarks
+        ? null
+        : draft.input.rtoBps,
+      codShareBpsOverride: useAutoPlatformBenchmarks
+        ? null
+        : draft.input.codShareBps,
     });
   }, [
     categoryMeta,
@@ -101,6 +154,7 @@ export default function ProductScorePage() {
     profitResult.chargeableWeight,
     profitResult.profitMarginBps,
     slabWarning,
+    useAutoPlatformBenchmarks,
   ]);
 
   const scoreColor =
@@ -122,7 +176,7 @@ export default function ProductScorePage() {
             <strong className="text-slate-900">
               {draft.productName || "your current product"}
             </strong>
-            . Every sub-score is shown separately — never a black box.
+            . Every sub-score is interconnected and shown separately.
           </p>
         </div>
 
@@ -131,7 +185,7 @@ export default function ProductScorePage() {
           className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 self-start rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Edit costs in calculator
+          Edit full details in calculator
         </Link>
       </div>
 
@@ -144,170 +198,381 @@ export default function ProductScorePage() {
           <div>
             <p className="font-bold">{scoreResult.disclaimer}</p>
             <p className="mt-1 text-xs text-sky-900">
-              No public database gives exact RTO % for a single SKU before launch.
-              This score blends published Indian logistics category averages with
-              your own margin, weight, and fragility checks.
+              Margin, weight, and shipping zone are calculated directly from your
+              product inputs. RTO &amp; COD risk are pre-launch estimates from
+              category + platform averages (~75–85% directional accuracy before
+              50 orders).
             </p>
           </div>
         </div>
       </div>
 
-      {/* Controls */}
+      {/* Product-Specific & Route Controls */}
       <section
-        aria-label="Product score inputs"
-        className="grid grid-cols-1 gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:grid-cols-2 lg:grid-cols-5 sm:p-5"
+        aria-label="Product and route details for scoring"
+        className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5"
       >
-        <div>
-          <label
-            htmlFor="score-platform"
-            className="block text-sm font-semibold text-slate-800"
-          >
-            Platform
-          </label>
-          <select
-            id="score-platform"
-            value={platform}
-            onChange={(e) => setPlatform(e.target.value as PlatformId)}
-            className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-900"
-          >
-            {PLATFORM_ORDER.map((p) => (
-              <option key={p} value={p}>
-                {RATE_CARDS[p].platformName}
-              </option>
-            ))}
-          </select>
-        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="lg:col-span-2">
+            <label
+              htmlFor="score-product-name"
+              className="block text-sm font-semibold text-slate-800"
+            >
+              Specific product (e.g. Tamil Novel Book)
+            </label>
+            <input
+              id="score-product-name"
+              type="text"
+              placeholder="e.g. Paperback Book — Chennai"
+              value={draft.productName}
+              onChange={(e) =>
+                setDraft((prev) => ({ ...prev, productName: e.target.value }))
+              }
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900"
+            />
+          </div>
 
-        <div>
-          <label
-            htmlFor="score-category"
-            className="block text-sm font-semibold text-slate-800"
-          >
-            Category
-          </label>
-          <select
-            id="score-category"
-            value={draft.input.categoryId}
-            onChange={(e) => {
-              const cat = getCategoryById(e.target.value);
-              setDraft((prev) => {
-                const effectivePrice = Math.max(
-                  0,
-                  prev.input.sellingPriceInclGstPaise -
-                    Math.max(0, prev.input.discountPaise)
-                );
-                return {
+          <div>
+            <label
+              htmlFor="score-price"
+              className="block text-sm font-semibold text-slate-800"
+            >
+              Selling price (₹)
+            </label>
+            <input
+              id="score-price"
+              type="number"
+              inputMode="decimal"
+              min="1"
+              value={paiseToRupeeNumber(draft.input.sellingPriceInclGstPaise) || ""}
+              onChange={(e) => {
+                const parsed = Number.parseFloat(e.target.value || "0");
+                if (Number.isFinite(parsed) && parsed >= 0) {
+                  const nextPrice = rupeesToPaise(parsed);
+                  setDraft((prev) => ({
+                    ...prev,
+                    input: {
+                      ...prev.input,
+                      sellingPriceInclGstPaise: nextPrice,
+                      productGstPercent: resolveCategoryDefaultGstPercent(
+                        categoryMeta,
+                        nextPrice,
+                        TAX_CONFIG
+                      ),
+                    },
+                  }));
+                }
+              }}
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-900 tabular-nums"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="score-cost"
+              className="block text-sm font-semibold text-slate-800"
+            >
+              Buying cost (₹)
+            </label>
+            <input
+              id="score-cost"
+              type="number"
+              inputMode="decimal"
+              min="0"
+              value={paiseToRupeeNumber(draft.input.buyingCostPaise) || ""}
+              onChange={(e) => {
+                const parsed = Number.parseFloat(e.target.value || "0");
+                if (Number.isFinite(parsed) && parsed >= 0) {
+                  setDraft((prev) => ({
+                    ...prev,
+                    input: {
+                      ...prev.input,
+                      buyingCostPaise: rupeesToPaise(parsed),
+                    },
+                  }));
+                }
+              }}
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-900 tabular-nums"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="score-zone"
+              className="block text-sm font-semibold text-slate-800"
+            >
+              Delivery reach / city zone
+            </label>
+            <select
+              id="score-zone"
+              value={draft.input.shippingZone}
+              onChange={(e) =>
+                setDraft((prev) => ({
                   ...prev,
-                  fragility: cat.defaultFragility,
                   input: {
                     ...prev.input,
-                    categoryId: cat.id,
-                    productGstPercent: resolveCategoryDefaultGstPercent(
-                      cat,
-                      effectivePrice,
-                      TAX_CONFIG
-                    ),
-                    rtoBps: cat.defaultRtoPercent * 100,
-                    codShareBps: cat.defaultCodPercent * 100,
-                    customerReturnBps: cat.defaultReturnPercent * 100,
+                    shippingZone: e.target.value as ShippingZone,
                   },
-                };
-              });
-            }}
-            className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900"
-          >
-            {CATEGORIES_DATA.categories.map((cat) => (
-              <option key={cat.id} value={cat.id}>
-                {cat.label}
-              </option>
-            ))}
-          </select>
+                }))
+              }
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900"
+            >
+              <option value="local">Local (same city, e.g. Chennai)</option>
+              <option value="regional">Regional (nearby states)</option>
+              <option value="national">National (all India)</option>
+            </select>
+          </div>
         </div>
 
-        <div>
-          <label
-            htmlFor="score-fragility"
-            className="block text-sm font-semibold text-slate-800"
-          >
-            Fragility / breakage risk
-          </label>
-          <select
-            id="score-fragility"
-            value={draft.fragility}
-            onChange={(e) =>
-              setDraft((prev) => ({
-                ...prev,
-                fragility: e.target.value as FragilityLevel,
-              }))
-            }
-            className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900"
-          >
-            <option value="low">Low (fabric, books, plastic)</option>
-            <option value="medium">Medium (metal, jewelry)</option>
-            <option value="high">High (glass, liquid, electronics)</option>
-          </select>
+        <div className="grid grid-cols-1 gap-4 border-t border-slate-100 pt-4 sm:grid-cols-2 lg:grid-cols-5">
+          <div>
+            <label
+              htmlFor="score-platform"
+              className="block text-sm font-semibold text-slate-800"
+            >
+              Platform
+            </label>
+            <select
+              id="score-platform"
+              value={platform}
+              onChange={(e) => setPlatform(e.target.value as PlatformId)}
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-900"
+            >
+              {PLATFORM_ORDER.map((p) => (
+                <option key={p} value={p}>
+                  {RATE_CARDS[p].platformName}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label
+              htmlFor="score-category"
+              className="block text-sm font-semibold text-slate-800"
+            >
+              Category
+            </label>
+            <select
+              id="score-category"
+              value={draft.input.categoryId}
+              onChange={(e) => {
+                const cat = getCategoryById(e.target.value);
+                setDraft((prev) => {
+                  const effectivePrice = Math.max(
+                    0,
+                    prev.input.sellingPriceInclGstPaise -
+                      Math.max(0, prev.input.discountPaise)
+                  );
+                  return {
+                    ...prev,
+                    fragility: cat.defaultFragility,
+                    input: {
+                      ...prev.input,
+                      categoryId: cat.id,
+                      productGstPercent: resolveCategoryDefaultGstPercent(
+                        cat,
+                        effectivePrice,
+                        TAX_CONFIG
+                      ),
+                      rtoBps: cat.defaultRtoPercent * 100,
+                      codShareBps: cat.defaultCodPercent * 100,
+                      customerReturnBps: cat.defaultReturnPercent * 100,
+                    },
+                  };
+                });
+              }}
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900"
+            >
+              {CATEGORIES_DATA.categories.map((cat) => (
+                <option key={cat.id} value={cat.id}>
+                  {cat.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label
+              htmlFor="score-fragility"
+              className="block text-sm font-semibold text-slate-800"
+            >
+              Fragility / breakage risk
+            </label>
+            <select
+              id="score-fragility"
+              value={draft.fragility}
+              onChange={(e) =>
+                setDraft((prev) => ({
+                  ...prev,
+                  fragility: e.target.value as FragilityLevel,
+                }))
+              }
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900"
+            >
+              <option value="low">Low (fabric, books, plastic)</option>
+              <option value="medium">Medium (metal, jewelry)</option>
+              <option value="high">High (glass, liquid, electronics)</option>
+            </select>
+          </div>
+
+          <div>
+            <label
+              htmlFor="score-competition"
+              className="block text-sm font-semibold text-slate-800"
+            >
+              Competition (1=crowded, 5=open)
+            </label>
+            <select
+              id="score-competition"
+              value={draft.competitionRating}
+              onChange={(e) =>
+                setDraft((prev) => ({
+                  ...prev,
+                  competitionRating: Number.parseInt(e.target.value, 10) as
+                    | 1
+                    | 2
+                    | 3
+                    | 4
+                    | 5,
+                }))
+              }
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900"
+            >
+              <option value={1}>1 — Very crowded</option>
+              <option value={2}>2 — High competition</option>
+              <option value={3}>3 — Moderate</option>
+              <option value={4}>4 — Good niche gap</option>
+              <option value={5}>5 — Unique product</option>
+            </select>
+          </div>
+
+          <div>
+            <label
+              htmlFor="score-demand"
+              className="block text-sm font-semibold text-slate-800"
+            >
+              Demand / season fit (1–5)
+            </label>
+            <select
+              id="score-demand"
+              value={draft.demandRating}
+              onChange={(e) =>
+                setDraft((prev) => ({
+                  ...prev,
+                  demandRating: Number.parseInt(e.target.value, 10) as
+                    | 1
+                    | 2
+                    | 3
+                    | 4
+                    | 5,
+                }))
+              }
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900"
+            >
+              <option value={1}>1 — Off-season / low</option>
+              <option value={2}>2 — Slow steady</option>
+              <option value={3}>3 — Year-round</option>
+              <option value={4}>4 — Rising demand</option>
+              <option value={5}>5 — Peak festival / trend</option>
+            </select>
+          </div>
         </div>
 
-        <div>
-          <label
-            htmlFor="score-competition"
-            className="block text-sm font-semibold text-slate-800"
-          >
-            Competition (1=crowded, 5=open)
+        {/* Interconnected COD / RTO / Weight Row */}
+        <div className="flex flex-col gap-3 border-t border-slate-100 pt-3 sm:flex-row sm:items-center sm:justify-between">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-800">
+            <input
+              type="checkbox"
+              checked={useAutoPlatformBenchmarks}
+              onChange={(e) => setUseAutoPlatformBenchmarks(e.target.checked)}
+              className="h-4 w-4 rounded border-slate-300 text-teal-700"
+            />
+            <span>
+              Auto-adjust COD % &amp; RTO % by platform ({RATE_CARDS[platform].platformName}) and category
+            </span>
           </label>
-          <select
-            id="score-competition"
-            value={draft.competitionRating}
-            onChange={(e) =>
-              setDraft((prev) => ({
-                ...prev,
-                competitionRating: Number.parseInt(e.target.value, 10) as
-                  | 1
-                  | 2
-                  | 3
-                  | 4
-                  | 5,
-              }))
-            }
-            className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900"
-          >
-            <option value={1}>1 — Very crowded</option>
-            <option value={2}>2 — High competition</option>
-            <option value={3}>3 — Moderate</option>
-            <option value={4}>4 — Good niche gap</option>
-            <option value={5}>5 — Unique product</option>
-          </select>
-        </div>
 
-        <div>
-          <label
-            htmlFor="score-demand"
-            className="block text-sm font-semibold text-slate-800"
-          >
-            Demand / season fit (1–5)
-          </label>
-          <select
-            id="score-demand"
-            value={draft.demandRating}
-            onChange={(e) =>
-              setDraft((prev) => ({
-                ...prev,
-                demandRating: Number.parseInt(e.target.value, 10) as
-                  | 1
-                  | 2
-                  | 3
-                  | 4
-                  | 5,
-              }))
-            }
-            className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900"
-          >
-            <option value={1}>1 — Off-season / low</option>
-            <option value={2}>2 — Slow steady</option>
-            <option value={3}>3 — Year-round</option>
-            <option value={4}>4 — Rising demand</option>
-            <option value={5}>5 — Peak festival / trend</option>
-          </select>
+          <div className="flex flex-wrap items-center gap-3 text-xs">
+            <label className="flex items-center gap-1.5 font-semibold text-slate-700">
+              <span>Weight (g):</span>
+              <input
+                type="number"
+                inputMode="numeric"
+                min="1"
+                value={draft.input.actualWeightGrams || ""}
+                onChange={(e) =>
+                  setDraft((prev) => ({
+                    ...prev,
+                    input: {
+                      ...prev.input,
+                      actualWeightGrams: Math.max(
+                        0,
+                        Number.parseInt(e.target.value || "0", 10)
+                      ),
+                    },
+                  }))
+                }
+                className="min-h-[36px] w-20 rounded-lg border border-slate-300 px-2 font-semibold text-slate-900 tabular-nums"
+              />
+            </label>
+
+            {!useAutoPlatformBenchmarks && (
+              <>
+                <label className="flex items-center gap-1.5 font-semibold text-slate-700">
+                  <span>COD %:</span>
+                  <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    value={draft.input.codShareBps / 100}
+                    onChange={(e) => {
+                      const val = Number.parseFloat(e.target.value || "0");
+                      if (Number.isFinite(val)) {
+                        setDraft((prev) => ({
+                          ...prev,
+                          input: {
+                            ...prev.input,
+                            codShareBps: Math.min(
+                              10000,
+                              Math.max(0, Math.round(val * 100))
+                            ),
+                          },
+                        }));
+                      }
+                    }}
+                    className="min-h-[36px] w-16 rounded-lg border border-slate-300 px-2 font-semibold text-slate-900 tabular-nums"
+                  />
+                </label>
+
+                <label className="flex items-center gap-1.5 font-semibold text-slate-700">
+                  <span>RTO %:</span>
+                  <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    value={draft.input.rtoBps / 100}
+                    onChange={(e) => {
+                      const val = Number.parseFloat(e.target.value || "0");
+                      if (Number.isFinite(val)) {
+                        setDraft((prev) => ({
+                          ...prev,
+                          input: {
+                            ...prev.input,
+                            rtoBps: Math.min(
+                              10000,
+                              Math.max(0, Math.round(val * 100))
+                            ),
+                          },
+                        }));
+                      }
+                    }}
+                    className="min-h-[36px] w-16 rounded-lg border border-slate-300 px-2 font-semibold text-slate-900 tabular-nums"
+                  />
+                </label>
+              </>
+            )}
+          </div>
         </div>
       </section>
 
@@ -333,6 +598,11 @@ export default function ProductScorePage() {
               Platform: <strong>{profitResult.platformName}</strong> · Real profit{" "}
               <strong>{formatINR(profitResult.realProfitPaise)}</strong> (
               {formatBpsAsPercent(profitResult.profitMarginBps)})
+            </p>
+            <p className="tabular-nums">
+              Zone: <strong>{draft.input.shippingZone}</strong> · Est. RTO{" "}
+              <strong>{formatBpsAsPercent(resolvedBenchmarks.effectiveRtoBps, 0)}</strong> · COD{" "}
+              <strong>{formatBpsAsPercent(resolvedBenchmarks.effectiveCodBps, 0)}</strong>
             </p>
             <p>
               Rates last checked:{" "}

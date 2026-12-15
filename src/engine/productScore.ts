@@ -1,4 +1,10 @@
-import type { ProductScoreInput, ProductScoreResult, ProductSubScore } from "./types";
+import type {
+  CategoryMeta,
+  PlatformId,
+  ProductScoreInput,
+  ProductScoreResult,
+  ProductSubScore,
+} from "./types";
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
@@ -8,12 +14,65 @@ export const PRODUCT_SCORE_DISCLAIMER =
   "Estimate from category averages — your real RTO will show after ~50 orders";
 
 /**
- * Transparent 100-point product score broken into 6 explicit sub-scores:
- * - RTO risk (35)
- * - COD dependence (15)
+ * Computes interconnected platform + category effective COD % and RTO %
+ * so both profit calculation and product scoring stay in sync.
+ */
+export function resolvePlatformRtoAndCodBps(params: {
+  categoryMeta: CategoryMeta;
+  platform: PlatformId;
+  sellingPriceInclGstPaise: number;
+  expectedRtoBpsOverride?: number | null;
+  codShareBpsOverride?: number | null;
+}): { effectiveCodBps: number; effectiveRtoBps: number } {
+  const {
+    categoryMeta,
+    platform,
+    sellingPriceInclGstPaise,
+    expectedRtoBpsOverride,
+    codShareBpsOverride,
+  } = params;
+
+  const categoryMidCodPercent =
+    (categoryMeta.codBandPercent[0] + categoryMeta.codBandPercent[1]) / 2;
+  const platformBiasPercent =
+    (categoryMeta.platformCodBiasBps?.[platform] ?? 0) / 100;
+  const effectiveCodPercent =
+    codShareBpsOverride !== undefined && codShareBpsOverride !== null
+      ? clamp(codShareBpsOverride / 100, 0, 100)
+      : clamp(categoryMidCodPercent + platformBiasPercent, 0, 100);
+
+  const categoryMidRtoPercent =
+    (categoryMeta.rtoBandPercent[0] + categoryMeta.rtoBandPercent[1]) / 2;
+  let effectiveRtoPercent =
+    expectedRtoBpsOverride !== undefined && expectedRtoBpsOverride !== null
+      ? clamp(expectedRtoBpsOverride / 100, 0, 100)
+      : categoryMidRtoPercent;
+
+  if (expectedRtoBpsOverride === undefined || expectedRtoBpsOverride === null) {
+    // Higher COD share increases RTO risk; lower COD share reduces it
+    const codDelta = effectiveCodPercent - categoryMidCodPercent;
+    effectiveRtoPercent += codDelta * 0.25;
+    if (sellingPriceInclGstPaise > 0 && sellingPriceInclGstPaise < 30000) {
+      effectiveRtoPercent += 3;
+    }
+    if (categoryMeta.fitSensitive) {
+      effectiveRtoPercent += 2;
+    }
+  }
+
+  return {
+    effectiveCodBps: Math.round(clamp(effectiveCodPercent * 100, 0, 10000)),
+    effectiveRtoBps: Math.round(clamp(effectiveRtoPercent * 100, 0, 10000)),
+  };
+}
+
+/**
+ * Transparent 100-point product score broken into 6 interconnected sub-scores:
+ * - RTO risk (35) — linked to category, COD share, price, fit sensitivity, and fragility
+ * - COD dependence (15) — linked to category + platform bias
  * - Fragility / damage (10)
- * - Weight & size (10)
- * - Profit margin after RTO (20)
+ * - Weight & size (10) — linked to chargeable weight & slab jump
+ * - Profit margin after RTO (20) — linked directly to calculator profit margin
  * - Competition + demand (10)
  */
 export function computeProductScore(input: ProductScoreInput): ProductScoreResult {
@@ -31,35 +90,31 @@ export function computeProductScore(input: ProductScoreInput): ProductScoreResul
     codShareBpsOverride,
   } = input;
 
-  // 1. RTO risk (max 35)
-  const categoryMidRtoPercent =
-    (categoryMeta.rtoBandPercent[0] + categoryMeta.rtoBandPercent[1]) / 2;
-  const effectiveRtoPercent =
-    expectedRtoBpsOverride !== undefined && expectedRtoBpsOverride !== null
-      ? expectedRtoBpsOverride / 100
-      : categoryMidRtoPercent;
+  const { effectiveCodBps, effectiveRtoBps } = resolvePlatformRtoAndCodBps({
+    categoryMeta,
+    platform,
+    sellingPriceInclGstPaise,
+    expectedRtoBpsOverride,
+    codShareBpsOverride,
+  });
 
-  // Penalize low-price impulse orders (< ₹300) and size/fit categories slightly when using estimates
-  let adjustedRtoPercent = effectiveRtoPercent;
-  if (sellingPriceInclGstPaise > 0 && sellingPriceInclGstPaise < 30000) {
-    adjustedRtoPercent += 3;
-  }
-  if (categoryMeta.fitSensitive && expectedRtoBpsOverride == null) {
+  const effectiveCodPercent = effectiveCodBps / 100;
+  let adjustedRtoPercent = effectiveRtoBps / 100;
+
+  // High fragility adds transit-damage return pressure when using category estimates
+  if (
+    fragility === "high" &&
+    (expectedRtoBpsOverride === undefined || expectedRtoBpsOverride === null)
+  ) {
     adjustedRtoPercent += 2;
   }
+
+  // 1. RTO risk (max 35)
   const rtoScore = Math.round(
     clamp(35 * (1 - adjustedRtoPercent / 50), 0, 35)
   );
 
   // 2. COD dependence (max 15)
-  const categoryMidCodPercent =
-    (categoryMeta.codBandPercent[0] + categoryMeta.codBandPercent[1]) / 2;
-  const platformBiasPercent =
-    (categoryMeta.platformCodBiasBps?.[platform] ?? 0) / 100;
-  const effectiveCodPercent =
-    codShareBpsOverride !== undefined && codShareBpsOverride !== null
-      ? codShareBpsOverride / 100
-      : clamp(categoryMidCodPercent + platformBiasPercent, 0, 100);
   const codScore = Math.round(
     clamp(15 * (1 - effectiveCodPercent / 100), 0, 15)
   );
@@ -98,14 +153,14 @@ export function computeProductScore(input: ProductScoreInput): ProductScoreResul
       label: "RTO risk",
       score: rtoScore,
       maxScore: 35,
-      detail: `Effective RTO ~${effectiveRtoPercent.toFixed(0)}% (category range ${categoryMeta.rtoBandPercent[0]}–${categoryMeta.rtoBandPercent[1]}%)`,
+      detail: `Effective RTO ~${adjustedRtoPercent.toFixed(0)}% (category ${categoryMeta.rtoBandPercent[0]}–${categoryMeta.rtoBandPercent[1]}%, adjusted for ${platform} COD & price)`,
     },
     {
       key: "codDependence",
       label: "COD dependence",
       score: codScore,
       maxScore: 15,
-      detail: `Est. COD share ~${effectiveCodPercent.toFixed(0)}% (lower COD reduces RTO exposure)`,
+      detail: `Est. COD share ~${effectiveCodPercent.toFixed(0)}% on ${platform} (higher COD increases RTO risk)`,
     },
     {
       key: "fragility",
@@ -141,11 +196,13 @@ export function computeProductScore(input: ProductScoreInput): ProductScoreResul
 
   const totalScore = subScores.reduce((acc, s) => acc + s.score, 0);
   const gradeLabel =
-    totalScore >= 70
-      ? "Strong fit"
-      : totalScore >= 45
-        ? "Moderate risk"
-        : "High risk";
+    profitMarginBps <= 0
+      ? "High risk"
+      : totalScore >= 70
+        ? "Strong fit"
+        : totalScore >= 45
+          ? "Moderate risk"
+          : "High risk";
 
   return {
     totalScore,
