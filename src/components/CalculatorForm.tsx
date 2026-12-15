@@ -20,6 +20,37 @@ import {
 } from "@/lib/rateCards";
 import { HelpTip } from "./HelpTip";
 
+const POLY_BAG_PRESETS = [
+  {
+    id: "mini",
+    label: "Mini poly bag (jewelry, cables, small items)",
+    lengthCm: 15,
+    breadthCm: 12,
+    heightCm: 2,
+  },
+  {
+    id: "small",
+    label: "Small poly bag (kurti, T-shirt, book)",
+    lengthCm: 20,
+    breadthCm: 15,
+    heightCm: 5,
+  },
+  {
+    id: "medium",
+    label: "Medium poly bag (kurti set, 2 items)",
+    lengthCm: 28,
+    breadthCm: 22,
+    heightCm: 4,
+  },
+  {
+    id: "large",
+    label: "Large poly bag (multi-item / bulky)",
+    lengthCm: 35,
+    breadthCm: 28,
+    heightCm: 5,
+  },
+] as const;
+
 interface CalculatorFormProps {
   productName: string;
   onProductNameChange: (name: string) => void;
@@ -106,6 +137,17 @@ export function CalculatorForm({
 }: CalculatorFormProps) {
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [manualGstOverride, setManualGstOverride] = useState(false);
+  const [customDimensionsOpen, setCustomDimensionsOpen] = useState(false);
+
+  const matchedPolyPreset = POLY_BAG_PRESETS.find(
+    (p) =>
+      p.lengthCm === input.lengthCm &&
+      p.breadthCm === input.breadthCm &&
+      p.heightCm === input.heightCm
+  );
+  const selectedPolySizeId = customDimensionsOpen
+    ? "custom"
+    : (matchedPolyPreset?.id ?? "custom");
 
   const categoryMeta = getCategoryById(input.categoryId);
   const effectivePricePaise = Math.max(
@@ -395,77 +437,116 @@ export function CalculatorForm({
         </div>
 
         <div className="lg:col-span-2">
-          <div className="flex items-center text-sm font-semibold text-slate-800">
-            <span>Package size L × B × H (cm)</span>
+          <div className="flex items-center">
+            <label
+              htmlFor="poly-bag-size"
+              className="text-sm font-semibold text-slate-800"
+            >
+              Poly bag size
+            </label>
             <HelpTip
               termKey="chargeable_weight"
               label="Explain volumetric and chargeable weight"
             />
           </div>
-          <div className="mt-1 grid grid-cols-3 gap-2">
-            <div>
-              <label htmlFor="dim-l" className="sr-only">
-                Length in cm
-              </label>
-              <input
-                id="dim-l"
-                type="number"
-                inputMode="decimal"
-                min="1"
-                placeholder="L"
-                value={input.lengthCm || ""}
-                onChange={(e) =>
-                  updateField(
-                    "lengthCm",
-                    Math.max(0, Number.parseFloat(e.target.value || "0"))
-                  )
-                }
-                className="min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3 text-base font-semibold text-slate-900 tabular-nums focus:border-teal-700 focus:outline-none"
-              />
+          <select
+            id="poly-bag-size"
+            value={selectedPolySizeId}
+            onChange={(e) => {
+              const val = e.target.value;
+              if (val === "custom") {
+                setCustomDimensionsOpen(true);
+                return;
+              }
+              const preset = POLY_BAG_PRESETS.find((p) => p.id === val);
+              if (preset) {
+                setCustomDimensionsOpen(false);
+                onInputChange({
+                  ...input,
+                  lengthCm: preset.lengthCm,
+                  breadthCm: preset.breadthCm,
+                  heightCm: preset.heightCm,
+                });
+              }
+            }}
+            className="mt-1 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base text-slate-900 focus:border-teal-700 focus:outline-none"
+          >
+            {POLY_BAG_PRESETS.map((preset) => (
+              <option key={preset.id} value={preset.id}>
+                {preset.label}
+              </option>
+            ))}
+            <option value="custom">Custom size (enter L × B × H cm)</option>
+          </select>
+
+          {selectedPolySizeId === "custom" && (
+            <div className="mt-2 grid grid-cols-3 gap-2">
+              <div>
+                <label htmlFor="dim-l" className="sr-only">
+                  Length in cm
+                </label>
+                <input
+                  id="dim-l"
+                  type="number"
+                  inputMode="decimal"
+                  min="1"
+                  placeholder="L cm"
+                  value={input.lengthCm || ""}
+                  onChange={(e) =>
+                    updateField(
+                      "lengthCm",
+                      Math.max(0, Number.parseFloat(e.target.value || "0"))
+                    )
+                  }
+                  className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-900 tabular-nums focus:border-teal-700 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label htmlFor="dim-b" className="sr-only">
+                  Breadth in cm
+                </label>
+                <input
+                  id="dim-b"
+                  type="number"
+                  inputMode="decimal"
+                  min="1"
+                  placeholder="B cm"
+                  value={input.breadthCm || ""}
+                  onChange={(e) =>
+                    updateField(
+                      "breadthCm",
+                      Math.max(0, Number.parseFloat(e.target.value || "0"))
+                    )
+                  }
+                  className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-900 tabular-nums focus:border-teal-700 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label htmlFor="dim-h" className="sr-only">
+                  Height in cm
+                </label>
+                <input
+                  id="dim-h"
+                  type="number"
+                  inputMode="decimal"
+                  min="1"
+                  placeholder="H cm"
+                  value={input.heightCm || ""}
+                  onChange={(e) =>
+                    updateField(
+                      "heightCm",
+                      Math.max(0, Number.parseFloat(e.target.value || "0"))
+                    )
+                  }
+                  className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-900 tabular-nums focus:border-teal-700 focus:outline-none"
+                />
+              </div>
             </div>
-            <div>
-              <label htmlFor="dim-b" className="sr-only">
-                Breadth in cm
-              </label>
-              <input
-                id="dim-b"
-                type="number"
-                inputMode="decimal"
-                min="1"
-                placeholder="B"
-                value={input.breadthCm || ""}
-                onChange={(e) =>
-                  updateField(
-                    "breadthCm",
-                    Math.max(0, Number.parseFloat(e.target.value || "0"))
-                  )
-                }
-                className="min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3 text-base font-semibold text-slate-900 tabular-nums focus:border-teal-700 focus:outline-none"
-              />
-            </div>
-            <div>
-              <label htmlFor="dim-h" className="sr-only">
-                Height in cm
-              </label>
-              <input
-                id="dim-h"
-                type="number"
-                inputMode="decimal"
-                min="1"
-                placeholder="H"
-                value={input.heightCm || ""}
-                onChange={(e) =>
-                  updateField(
-                    "heightCm",
-                    Math.max(0, Number.parseFloat(e.target.value || "0"))
-                  )
-                }
-                className="min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3 text-base font-semibold text-slate-900 tabular-nums focus:border-teal-700 focus:outline-none"
-              />
-            </div>
-          </div>
+          )}
+
           <p className="mt-1 text-xs text-slate-600 tabular-nums">
-            Volumetric: {chargeable.volumetricWeightGrams.toLocaleString("en-IN")} g →{" "}
+            {input.lengthCm}×{input.breadthCm}×{input.heightCm} cm (volumetric{" "}
+            {chargeable.volumetricWeightGrams.toLocaleString("en-IN")} g) →{" "}
             <span
               className={`font-semibold ${
                 chargeable.isVolumetric ? "text-orange-700" : "text-slate-900"
