@@ -1,4 +1,4 @@
-import type { GstRegistrationStatus, TaxConfig } from "./types";
+import type { CategoryMeta, GstRegistrationStatus, TaxConfig } from "./types";
 
 export interface SaleGstBreakdown {
   saleExclGstPaise: number;
@@ -151,4 +151,22 @@ export function computeTcsAndTds(params: {
     tdsPaise,
     totalHeldBackPaise: tcsPaise + tdsPaise,
   };
+}
+
+/**
+ * Resolves the default product GST rate (%) for a category and effective selling price,
+ * respecting the ₹2,500 apparel/footwear GST threshold in taxConfig.
+ */
+export function resolveCategoryDefaultGstPercent(
+  categoryMeta: CategoryMeta,
+  effectiveSellingPricePaise: number,
+  taxConfig: TaxConfig
+): number {
+  if (categoryMeta.isApparelOrFootwear) {
+    const rule = taxConfig.apparelFootwearGstRule;
+    return effectiveSellingPricePaise > rule.thresholdInclGstPaise
+      ? rule.rateAbovePercent
+      : rule.rateAtOrBelowPercent;
+  }
+  return categoryMeta.defaultGstPercent;
 }

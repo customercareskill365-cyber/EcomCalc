@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { BookmarkPlus, Check, ChevronDown, ChevronUp, SlidersHorizontal } from "lucide-react";
+import { resolveCategoryDefaultGstPercent } from "@/engine/gst";
 import { computeChargeableWeight } from "@/engine/shipping";
 import type {
   CalculatorInput,
@@ -104,8 +105,20 @@ export function CalculatorForm({
   justSaved,
 }: CalculatorFormProps) {
   const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [manualGstOverride, setManualGstOverride] = useState(false);
 
   const categoryMeta = getCategoryById(input.categoryId);
+  const effectivePricePaise = Math.max(
+    0,
+    input.sellingPriceInclGstPaise - Math.max(0, input.discountPaise)
+  );
+  const autoGstPercent = resolveCategoryDefaultGstPercent(
+    categoryMeta,
+    effectivePricePaise,
+    TAX_CONFIG
+  );
+  const isUsingAutoGst = input.productGstPercent === autoGstPercent;
+
   const chargeable = computeChargeableWeight(
     input.actualWeightGrams,
     input.lengthCm,
@@ -118,15 +131,37 @@ export function CalculatorForm({
     key: K,
     value: CalculatorInput[K]
   ) => {
-    onInputChange({ ...input, [key]: value });
+    const next: CalculatorInput = { ...input, [key]: value };
+    if (
+      (key === "sellingPriceInclGstPaise" || key === "discountPaise") &&
+      !manualGstOverride &&
+      categoryMeta.isApparelOrFootwear
+    ) {
+      const nextEffective = Math.max(
+        0,
+        next.sellingPriceInclGstPaise - Math.max(0, next.discountPaise)
+      );
+      next.productGstPercent = resolveCategoryDefaultGstPercent(
+        categoryMeta,
+        nextEffective,
+        TAX_CONFIG
+      );
+    }
+    onInputChange(next);
   };
 
   const handleCategoryChange = (nextCategoryId: string) => {
     const nextCat = getCategoryById(nextCategoryId);
+    const nextGst = resolveCategoryDefaultGstPercent(
+      nextCat,
+      effectivePricePaise,
+      TAX_CONFIG
+    );
+    setManualGstOverride(false);
     onInputChange({
       ...input,
       categoryId: nextCat.id,
-      productGstPercent: nextCat.defaultGstPercent,
+      productGstPercent: nextGst,
       rtoBps: nextCat.defaultRtoPercent * 100,
       customerReturnBps: nextCat.defaultReturnPercent * 100,
       codShareBps: nextCat.defaultCodPercent * 100,
@@ -209,9 +244,11 @@ export function CalculatorForm({
           <select
             id="product-gst"
             value={input.productGstPercent}
-            onChange={(e) =>
-              updateField("productGstPercent", Number.parseInt(e.target.value, 10))
-            }
+            onChange={(e) => {
+              const chosen = Number.parseInt(e.target.value, 10);
+              setManualGstOverride(chosen !== autoGstPercent);
+              updateField("productGstPercent", chosen);
+            }}
             className="mt-1 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base font-semibold text-slate-900 focus:border-teal-700 focus:outline-none"
           >
             {TAX_CONFIG.gstSlabsPercent.map((slab) => (
@@ -221,9 +258,31 @@ export function CalculatorForm({
             ))}
           </select>
           <p className="mt-1 text-xs text-slate-600">
-            {categoryMeta.isApparelOrFootwear
-              ? "Apparel/footwear: 5% up to ₹2,500, 18% above."
-              : "Standard GST 2.0 slab for your HSN code."}
+            {isUsingAutoGst ? (
+              <>
+                <span className="font-semibold text-teal-800">
+                  Auto-selected {autoGstPercent}% for {categoryMeta.label}
+                </span>
+                {categoryMeta.isApparelOrFootwear
+                  ? " (5% up to ₹2,500, 18% above)."
+                  : " — change if your HSN differs."}
+              </>
+            ) : (
+              <>
+                Custom GST ({input.productGstPercent}%). Default for{" "}
+                {categoryMeta.label} is {autoGstPercent}%.{" "}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setManualGstOverride(false);
+                    updateField("productGstPercent", autoGstPercent);
+                  }}
+                  className="font-semibold text-teal-700 underline underline-offset-2"
+                >
+                  Reset
+                </button>
+              </>
+            )}
           </p>
         </div>
 

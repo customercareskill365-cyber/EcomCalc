@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, ExternalLink, Info, ShieldCheck } from "lucide-react";
 import { PlaceholderBanner } from "@/components/PlaceholderBanner";
 import { TaxDisclaimerFooter } from "@/components/TaxDisclaimerFooter";
+import { resolveCategoryDefaultGstPercent } from "@/engine/gst";
 import { computeProductScore } from "@/engine/productScore";
 import { calculatePlatformProfit } from "@/engine/profit";
 import { findShippingSlabWarning } from "@/engine/shipping";
@@ -189,17 +190,29 @@ export default function ProductScorePage() {
             value={draft.input.categoryId}
             onChange={(e) => {
               const cat = getCategoryById(e.target.value);
-              setDraft((prev) => ({
-                ...prev,
-                fragility: cat.defaultFragility,
-                input: {
-                  ...prev.input,
-                  categoryId: cat.id,
-                  rtoBps: cat.defaultRtoPercent * 100,
-                  codShareBps: cat.defaultCodPercent * 100,
-                  customerReturnBps: cat.defaultReturnPercent * 100,
-                },
-              }));
+              setDraft((prev) => {
+                const effectivePrice = Math.max(
+                  0,
+                  prev.input.sellingPriceInclGstPaise -
+                    Math.max(0, prev.input.discountPaise)
+                );
+                return {
+                  ...prev,
+                  fragility: cat.defaultFragility,
+                  input: {
+                    ...prev.input,
+                    categoryId: cat.id,
+                    productGstPercent: resolveCategoryDefaultGstPercent(
+                      cat,
+                      effectivePrice,
+                      TAX_CONFIG
+                    ),
+                    rtoBps: cat.defaultRtoPercent * 100,
+                    codShareBps: cat.defaultCodPercent * 100,
+                    customerReturnBps: cat.defaultReturnPercent * 100,
+                  },
+                };
+              });
             }}
             className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900"
           >

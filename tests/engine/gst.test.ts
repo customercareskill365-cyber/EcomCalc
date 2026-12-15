@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import categoriesJson from "@/data/categories.json";
 import taxJson from "@/data/tax.json";
 import {
   computeNetGst,
@@ -6,10 +7,12 @@ import {
   computePurchaseGst,
   computeSaleGst,
   computeTcsAndTds,
+  resolveCategoryDefaultGstPercent,
 } from "@/engine/gst";
-import type { TaxConfig } from "@/engine/types";
+import type { CategoryMeta, TaxConfig } from "@/engine/types";
 
 const taxConfig = taxJson as TaxConfig;
+const categories = categoriesJson.categories as CategoryMeta[];
 
 describe("gst.ts", () => {
   it("splits sale value and output GST across 0%, 5%, 18%, and 40% slabs", () => {
@@ -102,5 +105,15 @@ describe("gst.ts", () => {
     expect(tcsTds.tcsPaise).toBe(238);
     expect(tcsTds.tdsPaise).toBe(50);
     expect(tcsTds.totalHeldBackPaise).toBe(288);
+  });
+
+  it("resolves default GST % by category and ₹2,500 apparel/footwear threshold", () => {
+    const footwear = categories.find((c) => c.id === "footwear")!;
+    const kitchen = categories.find((c) => c.id === "home_kitchen")!;
+
+    expect(resolveCategoryDefaultGstPercent(footwear, 49900, taxConfig)).toBe(5);
+    expect(resolveCategoryDefaultGstPercent(footwear, 250000, taxConfig)).toBe(5);
+    expect(resolveCategoryDefaultGstPercent(footwear, 250100, taxConfig)).toBe(18);
+    expect(resolveCategoryDefaultGstPercent(kitchen, 49900, taxConfig)).toBe(18);
   });
 });
