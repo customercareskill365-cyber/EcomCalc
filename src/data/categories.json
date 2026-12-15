@@ -1,0 +1,168 @@
+{
+  "lastVerified": "2026-12-15",
+  "disclaimer": "Estimate from category averages — your real RTO will show after ~50 orders",
+  "categories": [
+    {
+      "id": "apparel_kurti",
+      "label": "Kurtis & Ethnic Wear",
+      "defaultGstPercent": 5,
+      "isApparelOrFootwear": true,
+      "fitSensitive": true,
+      "defaultFragility": "low",
+      "rtoBandPercent": [25, 40],
+      "defaultRtoPercent": 30,
+      "codBandPercent": [60, 80],
+      "defaultCodPercent": 70,
+      "defaultReturnPercent": 12,
+      "platformCodBiasBps": { "amazon": -1000, "flipkart": 0, "meesho": 500 },
+      "sources": [
+        { "name": "ClickPost India RTO Statistics 2026", "url": "https://www.clickpost.ai/blog/ecommerce-rto-statistics-india" },
+        { "name": "Base RTO Rate by Category", "url": "https://base.com/en-IN/blog/rto-rate-by-product-category-india/" },
+        { "name": "Lokally India RTO Statistics 2025", "url": "https://getlokally.com/blog/india-ecommerce-rto-statistics-2025" }
+      ]
+    },
+    {
+      "id": "apparel_general",
+      "label": "T-Shirts, Shirts & Western Wear",
+      "defaultGstPercent": 5,
+      "isApparelOrFootwear": true,
+      "fitSensitive": true,
+      "defaultFragility": "low",
+      "rtoBandPercent": [25, 40],
+      "defaultRtoPercent": 28,
+      "codBandPercent": [55, 78],
+      "defaultCodPercent": 68,
+      "defaultReturnPercent": 12,
+      "platformCodBiasBps": { "amazon": -1000, "flipkart": 0, "meesho": 500 },
+      "sources": [
+        { "name": "ClickPost India RTO Statistics 2026", "url": "https://www.clickpost.ai/blog/ecommerce-rto-statistics-india" },
+        { "name": "Base RTO Rate by Category", "url": "https://base.com/en-IN/blog/rto-rate-by-product-category-india/" }
+      ]
+    },
+    {
+      "id": "footwear",
+      "label": "Footwear (Sandals, Shoes, Slippers)",
+      "defaultGstPercent": 5,
+      "isApparelOrFootwear": true,
+      "fitSensitive": true,
+      "defaultFragility": "low",
+      "rtoBandPercent": [20, 30],
+      "defaultRtoPercent": 25,
+      "codBandPercent": [55, 75],
+      "defaultCodPercent": 65,
+      "defaultReturnPercent": 10,
+      "platformCodBiasBps": { "amazon": -800, "flipkart": 0, "meesho": 600 },
+      "sources": [
+        { "name": "Base RTO Rate by Category", "url": "https://base.com/en-IN/blog/rto-rate-by-product-category-india/" },
+        { "name": "Lokally India RTO Statistics 2025", "url": "https://getlokally.com/blog/india-ecommerce-rto-statistics-2025" }
+      ]
+    },
+    {
+      "id": "jewellery",
+      "label": "Fashion Jewelry & Imitation",
+      "defaultGstPercent": 5,
+      "isApparelOrFootwear": false,
+      "fitSensitive": false,
+      "defaultFragility": "medium",
+      "rtoBandPercent": [20, 32],
+      "defaultRtoPercent": 24,
+      "codBandPercent": [60, 82],
+      "defaultCodPercent": 72,
+      "defaultReturnPercent": 7,
+      "platformCodBiasBps": { "amazon": -1200, "flipkart": 0, "meesho": 500 },
+      "sources": [
+        { "name": "ClickPost India RTO Statistics 2026", "url": "https://www.clickpost.ai/blog/ecommerce-rto-statistics-india" },
+        { "name": "Base COD Return Rates Report 2026", "url": "https://base.com/en-IN/blog/cod-return-rates-by-product-category-in-india-2026-report/" }
+      ]
+    },
+    {
+      "id": "beauty_personal_care",
+      "label": "Beauty & Personal Care",
+      "defaultGstPercent": 18,
+      "isApparelOrFootwear": false,
+      "fitSensitive": false,
+      "defaultFragility": "high",
+      "rtoBandPercent": [18, 22],
+      "defaultRtoPercent": 20,
+      "codBandPercent": [50, 72],
+      "defaultCodPercent": 60,
+      "defaultReturnPercent": 5,
+      "platformCodBiasBps": { "amazon": -1000, "flipkart": 0, "meesho": 800 },
+      "sources": [
+        { "name": "Base RTO Rate by Category", "url": "https://base.com/en-IN/blog/rto-rate-by-product-category-india/" },
+        { "name": "Lokally India RTO Statistics 2025", "url": "https://getlokally.com/blog/india-ecommerce-rto-statistics-2025" }
+      ]
+    },
+    {
+      "id": "home_kitchen",
+      "label": "Home & Kitchen Tools",
+      "defaultGstPercent": 18,
+      "isApparelOrFootwear": false,
+      "fitSensitive": false,
+      "defaultFragility": "medium",
+      "rtoBandPercent": [15, 20],
+      "defaultRtoPercent": 18,
+      "codBandPercent": [50, 70],
+      "defaultCodPercent": 60,
+      "defaultReturnPercent": 6,
+      "platformCodBiasBps": { "amazon": -1000, "flipkart": 0, "meesho": 800 },
+      "sources": [
+        { "name": "Base RTO Rate by Category", "url": "https://base.com/en-IN/blog/rto-rate-by-product-category-india/" },
+        { "name": "Lokally India RTO Statistics 2025", "url": "https://getlokally.com/blog/india-ecommerce-rto-statistics-2025" }
+      ]
+    },
+    {
+      "id": "home_decor",
+      "label": "Home Decor, Wall Art & Lighting",
+      "defaultGstPercent": 18,
+      "isApparelOrFootwear": false,
+      "fitSensitive": false,
+      "defaultFragility": "high",
+      "rtoBandPercent": [15, 22],
+      "defaultRtoPercent": 19,
+      "codBandPercent": [50, 72],
+      "defaultCodPercent": 62,
+      "defaultReturnPercent": 7,
+      "platformCodBiasBps": { "amazon": -1000, "flipkart": 0, "meesho": 800 },
+      "sources": [
+        { "name": "Base RTO Rate by Category", "url": "https://base.com/en-IN/blog/rto-rate-by-product-category-india/" }
+      ]
+    },
+    {
+      "id": "electronics_accessories",
+      "label": "Mobile & Electronics Accessories",
+      "defaultGstPercent": 18,
+      "isApparelOrFootwear": false,
+      "fitSensitive": false,
+      "defaultFragility": "high",
+      "rtoBandPercent": [10, 15],
+      "defaultRtoPercent": 13,
+      "codBandPercent": [40, 65],
+      "defaultCodPercent": 52,
+      "defaultReturnPercent": 7,
+      "platformCodBiasBps": { "amazon": -1000, "flipkart": 0, "meesho": 1000 },
+      "sources": [
+        { "name": "Base RTO Rate by Category", "url": "https://base.com/en-IN/blog/rto-rate-by-product-category-india/" },
+        { "name": "Lokally India RTO Statistics 2025", "url": "https://getlokally.com/blog/india-ecommerce-rto-statistics-2025" }
+      ]
+    },
+    {
+      "id": "fmcg_books",
+      "label": "Books, Stationery & Dry FMCG",
+      "defaultGstPercent": 5,
+      "isApparelOrFootwear": false,
+      "fitSensitive": false,
+      "defaultFragility": "low",
+      "rtoBandPercent": [3, 12],
+      "defaultRtoPercent": 8,
+      "codBandPercent": [35, 60],
+      "defaultCodPercent": 45,
+      "defaultReturnPercent": 3,
+      "platformCodBiasBps": { "amazon": -800, "flipkart": 0, "meesho": 1000 },
+      "sources": [
+        { "name": "ClickPost India RTO Statistics 2026", "url": "https://www.clickpost.ai/blog/ecommerce-rto-statistics-india" },
+        { "name": "Lokally India RTO Statistics 2025", "url": "https://getlokally.com/blog/india-ecommerce-rto-statistics-2025" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "lastVerified": "2026-12-15",
+  "note": "Sale event dates vary slightly each year by marketplace announcement. Stock-up dates target 6 to 8 weeks before peak buying.",
+  "sourceUrls": [
+    "https://www.digit.in/news/general/flipkart-big-billion-days-2026-date-offers-and-more-details.html",
+    "https://www.fonearena.com/blog/492788/amazon-great-indian-festival-2026-date.html/amp"
+  ],
+  "months": [
+    {
+      "monthNumber": 1,
+      "monthName": "January",
+      "shortName": "Jan",
+      "festivals": ["Makar Sankranti", "Pongal", "Lohri", "Republic Day", "Winter Weddings"],
+      "saleEvents": ["Amazon Great Republic Day Sale", "Flipkart Republic Day Sale"],
+      "productIdeas": ["Woollen shawls & thermals", "Room heaters", "Kites & festive strings", "Ethnic kurtas", "Wedding gift boxes"],
+      "relevantCategories": ["apparel_kurti", "apparel_general", "home_decor", "jewellery"],
+      "stockUpByText": "Mid-November to Early December (6–8 weeks earlier)",
+      "rtoWarningLevel": "normal",
+      "notes": "Winter clearance plus wedding shopping drives steady demand across North and South India."
+    },
+    {
+      "monthNumber": 2,
+      "monthName": "February",
+      "shortName": "Feb",
+      "festivals": ["Valentine's Day", "Vasant Panchami", "Wedding Season", "Board Exam Prep"],
+      "saleEvents": ["Valentine Gifting Campaigns", "End-of-Season Fashion Sales"],
+      "productIdeas": ["Couple gift hampers", "Imitation jewelry", "Greeting cards & plush items", "Study lamps & stationery"],
+      "relevantCategories": ["jewellery", "home_decor", "fmcg_books", "beauty_personal_care"],
+      "stockUpByText": "Mid-December to Early January (6–8 weeks earlier)",
+      "rtoWarningLevel": "normal",
+      "notes": "Impulse gifting increases COD orders on Meesho and Flipkart; keep packaging sturdy."
+    },
+    {
+      "monthNumber": 3,
+      "monthName": "March",
+      "shortName": "Mar",
+      "festivals": ["Holi", "Ugadi / Gudi Padwa", "Financial Year-End"],
+      "saleEvents": ["Holi Storefronts", "Summer Kickoff Deals"],
+      "productIdeas": ["Herbal Holi colors & pichkari", "White cotton kurtis & T-shirts", "Waterproof phone pouches", "Cooling bottles & caps"],
+      "relevantCategories": ["apparel_kurti", "apparel_general", "electronics_accessories", "home_kitchen"],
+      "stockUpByText": "Mid-January to Early February (6–8 weeks earlier)",
+      "rtoWarningLevel": "elevated",
+      "notes": "Early summer items start moving fast right after Holi; watch size-fit returns on white cotton wear."
+    },
+    {
+      "monthNumber": 4,
+      "monthName": "April",
+      "shortName": "Apr",
+      "festivals": ["Ram Navami", "Baisakhi", "Vishu", "Akshaya Tritiya Prep", "Peak Summer Start"],
+      "saleEvents": ["Summer Cooling & Appliance Events"],
+      "productIdeas": ["USB desk fans", "Sunscreen & cooling gels", "Insulated water bottles", "Breathable cotton kurtis"],
+      "relevantCategories": ["apparel_kurti", "beauty_personal_care", "home_kitchen", "electronics_accessories"],
+      "stockUpByText": "Mid-February to Early March (6–8 weeks earlier)",
+      "rtoWarningLevel": "normal",
+      "notes": "Liquid beauty products need leak-proof sealing to avoid damage during warm-weather transit."
+    },
+    {
+      "monthNumber": 5,
+      "monthName": "May",
+      "shortName": "May",
+      "festivals": ["Akshaya Tritiya", "Summer School Holidays", "Wedding Muhurat Dates"],
+      "saleEvents": ["Summer Mega Savings", "Meesho Maha Indian Savings"],
+      "productIdeas": ["Gold-plated jewelry", "Travel organizers & kids toys", "Cotton daily-wear sets", "Lunch boxes & bottles"],
+      "relevantCategories": ["jewellery", "apparel_kurti", "apparel_general", "home_kitchen"],
+      "stockUpByText": "Mid-March to Early April (6–8 weeks earlier)",
+      "rtoWarningLevel": "normal",
+      "notes": "Good month for travel pouches and imitation jewelry ahead of wedding dates."
+    },
+    {
+      "monthNumber": 6,
+      "monthName": "June",
+      "shortName": "Jun",
+      "festivals": ["Monsoon Arrival", "School Reopening"],
+      "saleEvents": ["Back-to-School Stores", "Pre-Prime Day Teasers"],
+      "productIdeas": ["Umbrellas & raincoats", "Waterproof shoe covers", "School backpacks & bottles", "Notebooks & pencil cases"],
+      "relevantCategories": ["footwear", "fmcg_books", "apparel_general", "home_kitchen"],
+      "stockUpByText": "Mid-April to Early May (6–8 weeks earlier)",
+      "rtoWarningLevel": "normal",
+      "notes": "Use moisture-proof poly bags inside outer mailers during monsoon dispatches."
+    },
+    {
+      "monthNumber": 7,
+      "monthName": "July",
+      "shortName": "Jul",
+      "festivals": ["Monsoon Peak", "Guru Purnima", "Pre-Rakhi Prep"],
+      "saleEvents": ["Amazon Prime Day", "Flipkart GOAT / Mid-Year Sale"],
+      "productIdeas": ["Monsoon footwear", "Home dehumidifier & anti-fungal organizers", "Rakhi hamper raw items", "Kitchen storage jars"],
+      "relevantCategories": ["footwear", "home_kitchen", "jewellery", "beauty_personal_care"],
+      "stockUpByText": "Mid-May to Early June (6–8 weeks earlier)",
+      "rtoWarningLevel": "elevated",
+      "notes": "Prime Day brings big traffic spikes; verify your ad spend never crosses your break-even ROAS."
+    },
+    {
+      "monthNumber": 8,
+      "monthName": "August",
+      "shortName": "Aug",
+      "festivals": ["Raksha Bandhan", "Independence Day", "Janmashtami", "Teej"],
+      "saleEvents": ["Freedom / Independence Day Sales", "Rakhi Gift Stores"],
+      "productIdeas": ["Rakhi combos & gift boxes", "Tricolor badges & decor", "Traditional kurtis & bangles", "Laddu Gopal dresses & decor"],
+      "relevantCategories": ["jewellery", "apparel_kurti", "home_decor", "fmcg_books"],
+      "stockUpByText": "Mid-June to Early July (6–8 weeks earlier)",
+      "rtoWarningLevel": "elevated",
+      "notes": "Also your stock-up window for late-September and October Navratri / Big Billion Days!"
+    },
+    {
+      "monthNumber": 9,
+      "monthName": "September",
+      "shortName": "Sep",
+      "festivals": ["Ganesh Chaturthi", "Onam", "Vishwakarma Puja", "Navratri Prep"],
+      "saleEvents": ["Pre-Festive Early Bird Deals", "Platform Fee Revisions Watch"],
+      "productIdeas": ["Puja thalis & brass/resin decor", "Onam kasavu & ethnic wear", "Fairy lights & torans", "Kitchen cookware sets"],
+      "relevantCategories": ["home_decor", "apparel_kurti", "home_kitchen", "jewellery"],
+      "stockUpByText": "Mid-July to Early August (6–8 weeks earlier)",
+      "rtoWarningLevel": "elevated",
+      "notes": "Check Amazon, Flipkart, and Meesho rate cards this month — festive fee revisions often roll out in Aug–Sep."
+    },
+    {
+      "monthNumber": 10,
+      "monthName": "October",
+      "shortName": "Oct",
+      "festivals": ["Navratri", "Durga Puja", "Dussehra", "Karwa Chauth"],
+      "saleEvents": ["Flipkart Big Billion Days (~8–9 Oct)", "Amazon Great Indian Festival (~8–9 Oct)", "Meesho Mega Blockbuster Sale"],
+      "productIdeas": ["Festive kurtis & ethnic sets", "LED string lights & diyas", "Jewelry combos", "Kitchen appliances & gadgets", "Phone cases & chargers"],
+      "relevantCategories": ["apparel_kurti", "home_decor", "jewellery", "home_kitchen", "electronics_accessories"],
+      "stockUpByText": "Mid-August (6–8 weeks before early October sales)",
+      "rtoWarningLevel": "high",
+      "notes": "Biggest volume month of the year, AND festive RTO rates run highest (~35–40% in fashion). Keep extra profit buffer."
+    },
+    {
+      "monthNumber": 11,
+      "monthName": "November",
+      "shortName": "Nov",
+      "festivals": ["Diwali (8 Nov 2026)", "Bhai Dooj", "Chhath Puja", "Wedding Season Peak"],
+      "saleEvents": ["Diwali Dhamaka Finale", "Wedding Storefronts"],
+      "productIdeas": ["Diyas, lanterns & rangoli kits", "Dry-fruit gift boxes", "Party wear & bridal jewelry", "Home organization hampers"],
+      "relevantCategories": ["home_decor", "jewellery", "apparel_kurti", "footwear", "home_kitchen"],
+      "stockUpByText": "Mid-September (6–8 weeks before Diwali)",
+      "rtoWarningLevel": "high",
+      "notes": "Secondary logistics benchmarks show festive-month RTO stays elevated (up to ~39% in peak fashion weeks). Watch dispatch cutoffs."
+    },
+    {
+      "monthNumber": 12,
+      "monthName": "December",
+      "shortName": "Dec",
+      "festivals": ["Christmas", "New Year's Eve", "Winter & Wedding Peak"],
+      "saleEvents": ["Year-End Clearance Sales", "Winter Fashion Events"],
+      "productIdeas": ["Woollen sweaters & caps", "Party dresses & footwear", "Christmas trees & Secret Santa gifts", "Travel bags & mugs"],
+      "relevantCategories": ["apparel_general", "footwear", "home_decor", "jewellery", "beauty_personal_care"],
+      "stockUpByText": "Mid-October to Early November (6–8 weeks earlier)",
+      "rtoWarningLevel": "elevated",
+      "notes": "Great time to clear winter stock cleanly and review full-year returns before January restocking."
+    }
+  ]
+}

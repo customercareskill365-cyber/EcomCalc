@@ -1,0 +1,74 @@
+{
+  "platform": "meesho",
+  "platformName": "Meesho",
+  "effectiveFrom": "2026-11-12",
+  "lastVerified": "2026-12-15",
+  "placeholder": true,
+  "placeholderNote": "Placeholder fee structure only — Meesho forward shipping depends on pickup/delivery pincode, and RTO return shipping varies by account. Enter your actual supplier-panel shipping & return charges.",
+  "sourceUrls": [
+    "https://swcybernetics.in/guides/meesho-fee-structure-2026",
+    "https://complylocal.com/blog/meesho-seller-charges/",
+    "https://www.ecomvanshika.com/blog/meesho-seller-fees-explained",
+    "https://digitalwithankur.com/meesho-seller-fees/"
+  ],
+  "fulfilmentModes": [
+    {
+      "id": "standard",
+      "label": "Standard (Meesho Logistics)",
+      "description": "Meesho partner courier picks up from your address and handles delivery."
+    }
+  ],
+  "defaultFulfilment": "standard",
+  "commissionByCategory": {
+    "default": [{ "maxPricePaise": null, "rateBps": 0, "placeholder": true }],
+    "apparel_kurti": [{ "maxPricePaise": null, "rateBps": 0, "placeholder": true }],
+    "apparel_general": [{ "maxPricePaise": null, "rateBps": 0, "placeholder": true }],
+    "footwear": [{ "maxPricePaise": null, "rateBps": 0, "placeholder": true }],
+    "jewellery": [{ "maxPricePaise": null, "rateBps": 0, "placeholder": true }],
+    "beauty_personal_care": [{ "maxPricePaise": null, "rateBps": 0, "placeholder": true }],
+    "home_kitchen": [{ "maxPricePaise": null, "rateBps": 0, "placeholder": true }],
+    "home_decor": [{ "maxPricePaise": null, "rateBps": 0, "placeholder": true }],
+    "electronics_accessories": [{ "maxPricePaise": null, "rateBps": 0, "placeholder": true }],
+    "fmcg_books": [{ "maxPricePaise": null, "rateBps": 0, "placeholder": true }]
+  },
+  "closingFeesByFulfilment": {
+    "standard": [{ "maxPricePaise": null, "feePaise": 0, "placeholder": true }]
+  },
+  "collectionFees": {
+    "prepaid": [{ "maxPricePaise": null, "rateBps": 0, "fixedPaise": 0, "placeholder": true }],
+    "cod": [{ "maxPricePaise": null, "rateBps": 0, "fixedPaise": 0, "placeholder": true }]
+  },
+  "shippingByFulfilment": {
+    "standard": {
+      "volumetricDivisor": 5000,
+      "mode": "flat_national",
+      "slabs": [
+        { "upToGrams": 500, "ratesPaise": { "flat": 6000 }, "placeholder": true },
+        { "upToGrams": 1000, "ratesPaise": { "flat": 8500 }, "placeholder": true },
+        { "upToGrams": 2000, "ratesPaise": { "flat": 12000 }, "placeholder": true },
+        { "upToGrams": null, "additionalStepGrams": 500, "ratesPaise": { "flat": 2500 }, "placeholder": true }
+      ]
+    }
+  },
+  "returnsAndRtoByFulfilment": {
+    "standard": {
+      "rto": {
+        "chargeForwardShipping": true,
+        "returnShippingFlatPaise": null,
+        "returnShippingPercentOfForwardBps": null,
+        "placeholder": true
+      },
+      "customerReturn": {
+        "flatReverseShippingPaise": 14000,
+        "reverseShippingPercentOfForwardBps": null,
+        "placeholder": true
+      }
+    }
+  },
+  "penalties": {
+    "lateDispatchPaise": null,
+    "sellerCancellationBps": null,
+    "wrongWeightDisputeNote": "Verify wrong-weight recovery and RTO charges directly in your Meesho Supplier Panel.",
+    "placeholder": true
+  }
+}

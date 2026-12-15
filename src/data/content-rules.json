@@ -1,0 +1,6 @@
+{
+  "phase": 2,
+  "note": "Reserved schema stub for Phase 2 Listing Content Advisor. Not rendered in Phase 1.",
+  "platforms": ["amazon", "flipkart", "meesho"],
+  "rules": []
+}

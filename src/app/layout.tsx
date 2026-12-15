@@ -1,0 +1,81 @@
+import type { Metadata, Viewport } from "next";
+import Link from "next/link";
+import { BottomNav, TopNavLinks } from "@/components/BottomNav";
+import { PwaRegistrar } from "@/components/PwaRegistrar";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: {
+    default: "EcomCalc — Take-Home Profit Calculator for Indian Sellers",
+    template: "%s | EcomCalc",
+  },
+  description:
+    "Calculate real profit per order on Amazon.in, Flipkart, and Meesho with GST input credit, TCS/TDS, volumetric weight, and RTO risk — works offline.",
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
+  },
+  appleWebApp: {
+    capable: true,
+    title: "EcomCalc",
+    statusBarStyle: "default",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0f766e",
+  width: "device-width",
+  initialScale: 1,
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="en" className="h-full antialiased">
+      <body className="flex min-h-full flex-col bg-slate-50 text-slate-900">
+        <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+            <div className="flex items-center gap-3">
+              <Link
+                href="/"
+                className="flex items-center gap-2.5 text-slate-900 no-underline"
+              >
+                <span
+                  aria-hidden="true"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-teal-700 text-lg font-extrabold text-yellow-300 shadow-xs"
+                >
+                  ₹
+                </span>
+                <div>
+                  <span className="block text-base font-extrabold leading-tight tracking-tight">
+                    EcomCalc
+                  </span>
+                  <span className="block text-[11px] font-medium text-slate-600">
+                    Amazon · Flipkart · Meesho
+                  </span>
+                </div>
+              </Link>
+            </div>
+
+            <TopNavLinks />
+
+            <PwaRegistrar />
+          </div>
+        </header>
+
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-24 pt-5 sm:px-6 sm:pb-12">
+          {children}
+        </main>
+
+        <BottomNav />
+      </body>
+    </html>
+  );
+}

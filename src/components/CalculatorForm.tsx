@@ -1,0 +1,625 @@
+"use client";
+
+import { useState } from "react";
+import { BookmarkPlus, Check, ChevronDown, ChevronUp, SlidersHorizontal } from "lucide-react";
+import { computeChargeableWeight } from "@/engine/shipping";
+import type {
+  CalculatorInput,
+  GstRegistrationStatus,
+  PlatformId,
+  ShippingZone,
+} from "@/engine/types";
+import { paiseToRupeeNumber, rupeesToPaise } from "@/lib/format";
+import {
+  CATEGORIES_DATA,
+  PLATFORM_ORDER,
+  RATE_CARDS,
+  TAX_CONFIG,
+  getCategoryById,
+} from "@/lib/rateCards";
+import { HelpTip } from "./HelpTip";
+
+interface CalculatorFormProps {
+  productName: string;
+  onProductNameChange: (name: string) => void;
+  input: CalculatorInput;
+  onInputChange: (next: CalculatorInput) => void;
+  onSaveProduct: () => void;
+  justSaved: boolean;
+}
+
+function PaiseInput({
+  id,
+  label,
+  valuePaise,
+  onChangePaise,
+  hint,
+}: {
+  id: string;
+  label: string;
+  valuePaise: number;
+  onChangePaise: (nextPaise: number) => void;
+  hint?: string;
+}) {
+  const rupeeVal = paiseToRupeeNumber(valuePaise);
+  return (
+    <div>
+      <label htmlFor={id} className="block text-sm font-semibold text-slate-800">
+        {label}
+      </label>
+      <div className="relative mt-1">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-base font-semibold text-slate-500"
+        >
+          ₹
+        </span>
+        <input
+          id={id}
+          type="number"
+          inputMode="decimal"
+          min="0"
+          step="1"
+          value={rupeeVal === 0 ? "0" : String(rupeeVal)}
+          onChange={(e) => {
+            const raw = e.target.value;
+            if (raw === "") {
+              onChangePaise(0);
+              return;
+            }
+            const parsed = Number.parseFloat(raw);
+            if (Number.isFinite(parsed) && parsed >= 0) {
+              onChangePaise(rupeesToPaise(parsed));
+            }
+          }}
+          className="min-h-[48px] w-full rounded-xl border border-slate-300 bg-white pl-8 pr-3 text-base font-semibold text-slate-900 tabular-nums focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20"
+        />
+      </div>
+      {hint && <p className="mt-1 text-xs text-slate-600">{hint}</p>}
+    </div>
+  );
+}
+
+export function CalculatorForm({
+  productName,
+  onProductNameChange,
+  input,
+  onInputChange,
+  onSaveProduct,
+  justSaved,
+}: CalculatorFormProps) {
+  const [advancedOpen, setAdvancedOpen] = useState(false);
+
+  const categoryMeta = getCategoryById(input.categoryId);
+  const chargeable = computeChargeableWeight(
+    input.actualWeightGrams,
+    input.lengthCm,
+    input.breadthCm,
+    input.heightCm,
+    5000
+  );
+
+  const updateField = <K extends keyof CalculatorInput>(
+    key: K,
+    value: CalculatorInput[K]
+  ) => {
+    onInputChange({ ...input, [key]: value });
+  };
+
+  const handleCategoryChange = (nextCategoryId: string) => {
+    const nextCat = getCategoryById(nextCategoryId);
+    onInputChange({
+      ...input,
+      categoryId: nextCat.id,
+      productGstPercent: nextCat.defaultGstPercent,
+      rtoBps: nextCat.defaultRtoPercent * 100,
+      customerReturnBps: nextCat.defaultReturnPercent * 100,
+      codShareBps: nextCat.defaultCodPercent * 100,
+    });
+  };
+
+  const updateFulfilment = (platform: PlatformId, modeId: string) => {
+    onInputChange({
+      ...input,
+      fulfilmentByPlatform: {
+        ...input.fulfilmentByPlatform,
+        [platform]: modeId,
+      },
+    });
+  };
+
+  return (
+    <section
+      aria-label="Product and cost inputs"
+      className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5"
+    >
+      {/* Top Product Name & Save row */}
+      <div className="flex flex-col gap-3 border-b border-slate-200 pb-4 sm:flex-row sm:items-end">
+        <div className="flex-1">
+          <label
+            htmlFor="product-name"
+            className="block text-sm font-semibold text-slate-800"
+          >
+            Product name (saved locally on your device)
+          </label>
+          <input
+            id="product-name"
+            type="text"
+            placeholder="e.g. Cotton Printed Kurti"
+            value={productName}
+            onChange={(e) => onProductNameChange(e.target.value)}
+            className="mt-1 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20"
+          />
+        </div>
+        <button
+          type="button"
+          onClick={onSaveProduct}
+          className={`inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
+            justSaved
+              ? "bg-emerald-700 text-white"
+              : "bg-teal-700 text-white hover:bg-teal-800"
+          }`}
+        >
+          {justSaved ? (
+            <>
+              <Check className="h-4 w-4" aria-hidden="true" />
+              Saved on device
+            </>
+          ) : (
+            <>
+              <BookmarkPlus className="h-4 w-4" aria-hidden="true" />
+              Save to Compare
+            </>
+          )}
+        </button>
+      </div>
+
+      {/* Simple Mode Grid */}
+      <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <PaiseInput
+          id="selling-price"
+          label="Selling price (incl. GST)"
+          valuePaise={input.sellingPriceInclGstPaise}
+          onChangePaise={(val) => updateField("sellingPriceInclGstPaise", val)}
+          hint="What the customer sees on the listing."
+        />
+
+        <div>
+          <label
+            htmlFor="product-gst"
+            className="block text-sm font-semibold text-slate-800"
+          >
+            Product GST rate (%)
+          </label>
+          <select
+            id="product-gst"
+            value={input.productGstPercent}
+            onChange={(e) =>
+              updateField("productGstPercent", Number.parseInt(e.target.value, 10))
+            }
+            className="mt-1 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base font-semibold text-slate-900 focus:border-teal-700 focus:outline-none"
+          >
+            {TAX_CONFIG.gstSlabsPercent.map((slab) => (
+              <option key={slab} value={slab}>
+                {slab}% GST
+              </option>
+            ))}
+          </select>
+          <p className="mt-1 text-xs text-slate-600">
+            {categoryMeta.isApparelOrFootwear
+              ? "Apparel/footwear: 5% up to ₹2,500, 18% above."
+              : "Standard GST 2.0 slab for your HSN code."}
+          </p>
+        </div>
+
+        <div>
+          <label
+            htmlFor="category"
+            className="block text-sm font-semibold text-slate-800"
+          >
+            Product category
+          </label>
+          <select
+            id="category"
+            value={input.categoryId}
+            onChange={(e) => handleCategoryChange(e.target.value)}
+            className="mt-1 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base text-slate-900 focus:border-teal-700 focus:outline-none"
+          >
+            {CATEGORIES_DATA.categories.map((cat) => (
+              <option key={cat.id} value={cat.id}>
+                {cat.label}
+              </option>
+            ))}
+          </select>
+          <p className="mt-1 text-xs text-slate-600">
+            Sets category commission &amp; avg RTO ({categoryMeta.rtoBandPercent[0]}–
+            {categoryMeta.rtoBandPercent[1]}%).
+          </p>
+        </div>
+
+        <div>
+          <PaiseInput
+            id="buying-cost"
+            label="Buying cost (from supplier)"
+            valuePaise={input.buyingCostPaise}
+            onChangePaise={(val) => updateField("buyingCostPaise", val)}
+          />
+          <label className="mt-2 inline-flex min-h-[36px] cursor-pointer items-center gap-2 text-sm font-medium text-slate-700">
+            <input
+              type="checkbox"
+              checked={input.hasPurchaseGstBill}
+              onChange={(e) =>
+                updateField("hasPurchaseGstBill", e.target.checked)
+              }
+              className="h-5 w-5 rounded border-slate-300 text-teal-700 focus:ring-teal-700"
+            />
+            <span>I have a GST bill for this purchase</span>
+          </label>
+        </div>
+
+        <PaiseInput
+          id="packaging-cost"
+          label="Packaging cost per order"
+          valuePaise={input.packagingCostPaise}
+          onChangePaise={(val) => updateField("packagingCostPaise", val)}
+          hint="Poly bag, box, tape, label (lost on RTO)."
+        />
+
+        <div>
+          <label
+            htmlFor="gst-status"
+            className="flex items-center text-sm font-semibold text-slate-800"
+          >
+            <span>Your GST status</span>
+            <HelpTip termKey="itc" label="Explain Input Tax Credit and GST status" />
+          </label>
+          <select
+            id="gst-status"
+            value={input.gstStatus}
+            onChange={(e) =>
+              updateField("gstStatus", e.target.value as GstRegistrationStatus)
+            }
+            className="mt-1 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base text-slate-900 focus:border-teal-700 focus:outline-none"
+          >
+            <option value="registered">GST registered (claims ITC)</option>
+            <option value="enrolment">
+              GST enrolment number (same state, no ITC)
+            </option>
+            <option value="unregistered">Not registered (no ITC)</option>
+          </select>
+          <p className="mt-1 flex items-center text-xs text-slate-600">
+            <span>Only registered sellers recover 18% GST on fees.</span>
+            <HelpTip termKey="gst_enrolment" label="Explain GST enrolment number" />
+          </p>
+        </div>
+      </div>
+
+      {/* Weight, Dimensions & State Row */}
+      <div className="mt-4 grid grid-cols-1 gap-4 border-t border-slate-100 pt-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <label
+            htmlFor="actual-weight"
+            className="block text-sm font-semibold text-slate-800"
+          >
+            Packed weight (grams)
+          </label>
+          <input
+            id="actual-weight"
+            type="number"
+            inputMode="numeric"
+            min="1"
+            step="10"
+            value={input.actualWeightGrams || ""}
+            onChange={(e) =>
+              updateField(
+                "actualWeightGrams",
+                Math.max(0, Number.parseInt(e.target.value || "0", 10))
+              )
+            }
+            className="mt-1 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base font-semibold text-slate-900 tabular-nums focus:border-teal-700 focus:outline-none"
+          />
+        </div>
+
+        <div className="lg:col-span-2">
+          <div className="flex items-center text-sm font-semibold text-slate-800">
+            <span>Package size L × B × H (cm)</span>
+            <HelpTip
+              termKey="chargeable_weight"
+              label="Explain volumetric and chargeable weight"
+            />
+          </div>
+          <div className="mt-1 grid grid-cols-3 gap-2">
+            <div>
+              <label htmlFor="dim-l" className="sr-only">
+                Length in cm
+              </label>
+              <input
+                id="dim-l"
+                type="number"
+                inputMode="decimal"
+                min="1"
+                placeholder="L"
+                value={input.lengthCm || ""}
+                onChange={(e) =>
+                  updateField(
+                    "lengthCm",
+                    Math.max(0, Number.parseFloat(e.target.value || "0"))
+                  )
+                }
+                className="min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3 text-base font-semibold text-slate-900 tabular-nums focus:border-teal-700 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label htmlFor="dim-b" className="sr-only">
+                Breadth in cm
+              </label>
+              <input
+                id="dim-b"
+                type="number"
+                inputMode="decimal"
+                min="1"
+                placeholder="B"
+                value={input.breadthCm || ""}
+                onChange={(e) =>
+                  updateField(
+                    "breadthCm",
+                    Math.max(0, Number.parseFloat(e.target.value || "0"))
+                  )
+                }
+                className="min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3 text-base font-semibold text-slate-900 tabular-nums focus:border-teal-700 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label htmlFor="dim-h" className="sr-only">
+                Height in cm
+              </label>
+              <input
+                id="dim-h"
+                type="number"
+                inputMode="decimal"
+                min="1"
+                placeholder="H"
+                value={input.heightCm || ""}
+                onChange={(e) =>
+                  updateField(
+                    "heightCm",
+                    Math.max(0, Number.parseFloat(e.target.value || "0"))
+                  )
+                }
+                className="min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3 text-base font-semibold text-slate-900 tabular-nums focus:border-teal-700 focus:outline-none"
+              />
+            </div>
+          </div>
+          <p className="mt-1 text-xs text-slate-600 tabular-nums">
+            Volumetric: {chargeable.volumetricWeightGrams.toLocaleString("en-IN")} g →{" "}
+            <span
+              className={`font-semibold ${
+                chargeable.isVolumetric ? "text-orange-700" : "text-slate-900"
+              }`}
+            >
+              Chargeable: {chargeable.chargeableWeightGrams.toLocaleString("en-IN")} g
+              {chargeable.isVolumetric ? " (volumetric beats actual)" : " (actual)"}
+            </span>
+          </p>
+        </div>
+
+        <div>
+          <label
+            htmlFor="seller-state"
+            className="block text-sm font-semibold text-slate-800"
+          >
+            Seller state
+          </label>
+          <select
+            id="seller-state"
+            value={input.sellerStateCode}
+            onChange={(e) => updateField("sellerStateCode", e.target.value)}
+            className="mt-1 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base text-slate-900 focus:border-teal-700 focus:outline-none"
+          >
+            {TAX_CONFIG.indianStates.map((st) => (
+              <option key={st.code} value={st.code}>
+                {st.name}
+              </option>
+            ))}
+          </select>
+          <label className="mt-2 inline-flex min-h-[36px] cursor-pointer items-center gap-2 text-xs font-medium text-slate-700">
+            <input
+              type="checkbox"
+              checked={input.shipWithinStateOnly}
+              onChange={(e) =>
+                updateField("shipWithinStateOnly", e.target.checked)
+              }
+              className="h-4 w-4 rounded border-slate-300 text-teal-700"
+            />
+            <span>Ship within my state only</span>
+          </label>
+        </div>
+      </div>
+
+      {/* Advanced Mode Toggle */}
+      <div className="mt-4 border-t border-slate-200 pt-3">
+        <button
+          type="button"
+          onClick={() => setAdvancedOpen((prev) => !prev)}
+          aria-expanded={advancedOpen}
+          className="inline-flex min-h-[44px] w-full items-center justify-between rounded-xl bg-slate-50 px-4 py-2.5 text-left text-sm font-semibold text-slate-800 hover:bg-slate-100"
+        >
+          <span className="inline-flex items-center gap-2">
+            <SlidersHorizontal className="h-4 w-4 text-teal-700" aria-hidden="true" />
+            Advanced mode: RTO %, returns, COD share, ads, zone &amp; fulfilment
+          </span>
+          {advancedOpen ? (
+            <ChevronUp className="h-4 w-4 text-slate-600" aria-hidden="true" />
+          ) : (
+            <ChevronDown className="h-4 w-4 text-slate-600" aria-hidden="true" />
+          )}
+        </button>
+
+        {advancedOpen && (
+          <div className="mt-4 space-y-4 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div>
+                <label
+                  htmlFor="rto-pct"
+                  className="flex items-center text-sm font-semibold text-slate-800"
+                >
+                  <span>Expected RTO (%)</span>
+                  <HelpTip termKey="rto" label="Explain RTO" />
+                </label>
+                <input
+                  id="rto-pct"
+                  type="number"
+                  inputMode="decimal"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value={input.rtoBps / 100}
+                  onChange={(e) => {
+                    const num = Number.parseFloat(e.target.value || "0");
+                    if (Number.isFinite(num)) {
+                      updateField("rtoBps", Math.min(10000, Math.max(0, Math.round(num * 100))));
+                    }
+                  }}
+                  className="mt-1 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base font-semibold text-slate-900 tabular-nums"
+                />
+                <p className="mt-1 text-xs text-slate-600">
+                  Category avg: {categoryMeta.rtoBandPercent[0]}–{categoryMeta.rtoBandPercent[1]}%
+                </p>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="return-pct"
+                  className="flex items-center text-sm font-semibold text-slate-800"
+                >
+                  <span>Customer returns (%)</span>
+                  <HelpTip termKey="customer_return" label="Explain customer return" />
+                </label>
+                <input
+                  id="return-pct"
+                  type="number"
+                  inputMode="decimal"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value={input.customerReturnBps / 100}
+                  onChange={(e) => {
+                    const num = Number.parseFloat(e.target.value || "0");
+                    if (Number.isFinite(num)) {
+                      updateField(
+                        "customerReturnBps",
+                        Math.min(10000, Math.max(0, Math.round(num * 100)))
+                      );
+                    }
+                  }}
+                  className="mt-1 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base font-semibold text-slate-900 tabular-nums"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="cod-pct"
+                  className="block text-sm font-semibold text-slate-800"
+                >
+                  COD order share (%)
+                </label>
+                <input
+                  id="cod-pct"
+                  type="number"
+                  inputMode="decimal"
+                  min="0"
+                  max="100"
+                  step="5"
+                  value={input.codShareBps / 100}
+                  onChange={(e) => {
+                    const num = Number.parseFloat(e.target.value || "0");
+                    if (Number.isFinite(num)) {
+                      updateField(
+                        "codShareBps",
+                        Math.min(10000, Math.max(0, Math.round(num * 100)))
+                      );
+                    }
+                  }}
+                  className="mt-1 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base font-semibold text-slate-900 tabular-nums"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="shipping-zone"
+                  className="block text-sm font-semibold text-slate-800"
+                >
+                  Shipping zone
+                </label>
+                <select
+                  id="shipping-zone"
+                  value={input.shippingZone}
+                  onChange={(e) =>
+                    updateField("shippingZone", e.target.value as ShippingZone)
+                  }
+                  className="mt-1 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base text-slate-900"
+                >
+                  <option value="local">Local (same city)</option>
+                  <option value="regional">Regional (nearby states)</option>
+                  <option value="national">National (rest of India)</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <PaiseInput
+                id="ad-spend"
+                label="Ad spend per order"
+                valuePaise={input.adSpendPaise}
+                onChangePaise={(val) => updateField("adSpendPaise", val)}
+              />
+              <PaiseInput
+                id="discount-amt"
+                label="Seller coupon / discount"
+                valuePaise={input.discountPaise}
+                onChangePaise={(val) => updateField("discountPaise", val)}
+              />
+              <PaiseInput
+                id="damage-allowance"
+                label="Return damage allowance"
+                valuePaise={input.returnDamageAllowancePaise}
+                onChangePaise={(val) => updateField("returnDamageAllowancePaise", val)}
+                hint="Avg repair/loss per returned unit."
+              />
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 border-t border-slate-200 pt-3 sm:grid-cols-3">
+              {PLATFORM_ORDER.map((platform) => {
+                const card = RATE_CARDS[platform];
+                const selectedMode =
+                  input.fulfilmentByPlatform[platform] ?? card.defaultFulfilment;
+                return (
+                  <div key={platform}>
+                    <label
+                      htmlFor={`fulfilment-${platform}`}
+                      className="block text-sm font-semibold text-slate-800"
+                    >
+                      {card.platformName} fulfilment
+                    </label>
+                    <select
+                      id={`fulfilment-${platform}`}
+                      value={selectedMode}
+                      onChange={(e) => updateFulfilment(platform, e.target.value)}
+                      className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900"
+                    >
+                      {card.fulfilmentModes.map((mode) => (
+                        <option key={mode.id} value={mode.id}>
+                          {mode.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,78 @@
+{
+  "effectiveFrom": "2025-09-22",
+  "lastVerified": "2026-12-15",
+  "sourceUrls": [
+    "https://incometaxindia.gov.in/w/section-194-o-6",
+    "https://www.taxmann.com/post/blog/what-is-tcs-tax-collected-at-source-under-gst/",
+    "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/sep/doc202595629301.pdf",
+    "https://taxguru.in/goods-and-service-tax/impact-rate-rationalization-gst-2-0-regime-textile-sector.html",
+    "https://themunim.com/blog/ecommerce-gst-registration/"
+  ],
+  "gstSlabsPercent": [0, 5, 18, 40],
+  "platformFeeGstBps": 1800,
+  "tcs": {
+    "rateBps": 50,
+    "base": "net_taxable",
+    "label": "GST TCS (Sec. 52 CGST)",
+    "description": "0.5% of net taxable sale value held by the marketplace and credited to your GST Electronic Cash Ledger."
+  },
+  "tds": {
+    "rateBps": 10,
+    "noPanRateBps": 500,
+    "base": "gross",
+    "label": "Income-Tax TDS (Sec. 194-O)",
+    "description": "0.1% of gross order value (5% if PAN/Aadhaar is missing), claimable in your annual Income Tax Return."
+  },
+  "apparelFootwearGstRule": {
+    "thresholdInclGstPaise": 250000,
+    "rateAtOrBelowPercent": 5,
+    "rateAbovePercent": 18,
+    "warningUpperWindowPaise": 295000,
+    "effectiveFrom": "2025-09-22",
+    "note": "Under GST 2.0 (effective 22 Sep 2025), apparel and footwear priced above ₹2,500 attract 18% GST instead of 5%."
+  },
+  "gstRegistrationNote": {
+    "interStateRequiresGst": true,
+    "intraStateEnrolmentRule": "Notification 34/2023-CT (since 1 Oct 2023): if you sell only within your own state and turnover is below ₹40 lakh (₹20 lakh for special-category states), you may sell with a GST enrolment number on supporting platforms instead of full GST registration.",
+    "standardThresholdLakh": 40,
+    "specialStateThresholdLakh": 20
+  },
+  "indianStates": [
+    { "code": "AN", "name": "Andaman & Nicobar Islands", "specialCategoryThreshold": false },
+    { "code": "AP", "name": "Andhra Pradesh", "specialCategoryThreshold": false },
+    { "code": "AR", "name": "Arunachal Pradesh", "specialCategoryThreshold": true },
+    { "code": "AS", "name": "Assam", "specialCategoryThreshold": false },
+    { "code": "BR", "name": "Bihar", "specialCategoryThreshold": false },
+    { "code": "CH", "name": "Chandigarh", "specialCategoryThreshold": false },
+    { "code": "CG", "name": "Chhattisgarh", "specialCategoryThreshold": false },
+    { "code": "DN", "name": "Dadra & Nagar Haveli and Daman & Diu", "specialCategoryThreshold": false },
+    { "code": "DL", "name": "Delhi", "specialCategoryThreshold": false },
+    { "code": "GA", "name": "Goa", "specialCategoryThreshold": false },
+    { "code": "GJ", "name": "Gujarat", "specialCategoryThreshold": false },
+    { "code": "HR", "name": "Haryana", "specialCategoryThreshold": false },
+    { "code": "HP", "name": "Himachal Pradesh", "specialCategoryThreshold": false },
+    { "code": "JK", "name": "Jammu & Kashmir", "specialCategoryThreshold": false },
+    { "code": "JH", "name": "Jharkhand", "specialCategoryThreshold": false },
+    { "code": "KA", "name": "Karnataka", "specialCategoryThreshold": false },
+    { "code": "KL", "name": "Kerala", "specialCategoryThreshold": false },
+    { "code": "LA", "name": "Ladakh", "specialCategoryThreshold": false },
+    { "code": "LD", "name": "Lakshadweep", "specialCategoryThreshold": false },
+    { "code": "MP", "name": "Madhya Pradesh", "specialCategoryThreshold": false },
+    { "code": "MH", "name": "Maharashtra", "specialCategoryThreshold": false },
+    { "code": "MN", "name": "Manipur", "specialCategoryThreshold": true },
+    { "code": "ML", "name": "Meghalaya", "specialCategoryThreshold": true },
+    { "code": "MZ", "name": "Mizoram", "specialCategoryThreshold": true },
+    { "code": "NL", "name": "Nagaland", "specialCategoryThreshold": true },
+    { "code": "OD", "name": "Odisha", "specialCategoryThreshold": false },
+    { "code": "PY", "name": "Puducherry", "specialCategoryThreshold": false },
+    { "code": "PB", "name": "Punjab", "specialCategoryThreshold": false },
+    { "code": "RJ", "name": "Rajasthan", "specialCategoryThreshold": false },
+    { "code": "SK", "name": "Sikkim", "specialCategoryThreshold": true },
+    { "code": "TN", "name": "Tamil Nadu", "specialCategoryThreshold": false },
+    { "code": "TG", "name": "Telangana", "specialCategoryThreshold": false },
+    { "code": "TR", "name": "Tripura", "specialCategoryThreshold": true },
+    { "code": "UP", "name": "Uttar Pradesh", "specialCategoryThreshold": false },
+    { "code": "UK", "name": "Uttarakhand", "specialCategoryThreshold": true },
+    { "code": "WB", "name": "West Bengal", "specialCategoryThreshold": false }
+  ]
+}

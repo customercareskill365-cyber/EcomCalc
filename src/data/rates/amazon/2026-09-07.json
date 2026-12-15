@@ -1,0 +1,152 @@
+{
+  "platform": "amazon",
+  "platformName": "Amazon.in",
+  "effectiveFrom": "2026-09-07",
+  "lastVerified": "2026-12-15",
+  "placeholder": true,
+  "placeholderNote": "Placeholder fee structure only — verify exact category referral, closing, weight-handling, and penalty rates inside your Amazon.in Seller Central account before pricing live products.",
+  "sourceUrls": [
+    "https://sell.amazon.in/fees-and-pricing/fee-schedule",
+    "https://press.aboutamazon.com/in/2026/3/amazon-announces-zero-referral-fees-on-over-12-5-crore-products-sellers-to-save-up-to-70-in-fees",
+    "https://www.aboutamazon.in/news/small-business/amazon-highest-ever-selling-fees-cut",
+    "https://blooprint.in/blog/amazon-fee-changes-2026-india/"
+  ],
+  "fulfilmentModes": [
+    {
+      "id": "easy_ship",
+      "label": "Easy Ship",
+      "description": "You store and pack orders; Amazon courier picks up and delivers."
+    },
+    {
+      "id": "self_ship",
+      "label": "Self Ship",
+      "description": "You store, pack, and ship through your own courier partner."
+    },
+    {
+      "id": "fba",
+      "label": "FBA",
+      "description": "Fulfilled by Amazon — inventory stored and packed in Amazon warehouses."
+    }
+  ],
+  "defaultFulfilment": "easy_ship",
+  "commissionByCategory": {
+    "default": [
+      { "maxPricePaise": 100000, "rateBps": 0, "placeholder": true },
+      { "maxPricePaise": null, "rateBps": 1200, "placeholder": true }
+    ],
+    "apparel_kurti": [
+      { "maxPricePaise": 100000, "rateBps": 0, "placeholder": true },
+      { "maxPricePaise": null, "rateBps": 1500, "placeholder": true }
+    ],
+    "apparel_general": [
+      { "maxPricePaise": 100000, "rateBps": 0, "placeholder": true },
+      { "maxPricePaise": null, "rateBps": 1500, "placeholder": true }
+    ],
+    "footwear": [
+      { "maxPricePaise": 100000, "rateBps": 0, "placeholder": true },
+      { "maxPricePaise": null, "rateBps": 1400, "placeholder": true }
+    ],
+    "jewellery": [
+      { "maxPricePaise": 100000, "rateBps": 0, "placeholder": true },
+      { "maxPricePaise": null, "rateBps": 1800, "placeholder": true }
+    ],
+    "beauty_personal_care": [
+      { "maxPricePaise": 100000, "rateBps": 0, "placeholder": true },
+      { "maxPricePaise": null, "rateBps": 1100, "placeholder": true }
+    ],
+    "home_kitchen": [
+      { "maxPricePaise": 100000, "rateBps": 0, "placeholder": true },
+      { "maxPricePaise": null, "rateBps": 1000, "placeholder": true }
+    ],
+    "home_decor": [
+      { "maxPricePaise": 100000, "rateBps": 0, "placeholder": true },
+      { "maxPricePaise": null, "rateBps": 1200, "placeholder": true }
+    ],
+    "electronics_accessories": [
+      { "maxPricePaise": 100000, "rateBps": 0, "placeholder": true },
+      { "maxPricePaise": null, "rateBps": 1300, "placeholder": true }
+    ],
+    "fmcg_books": [
+      { "maxPricePaise": 100000, "rateBps": 0, "placeholder": true },
+      { "maxPricePaise": null, "rateBps": 700, "placeholder": true }
+    ]
+  },
+  "closingFeesByFulfilment": {
+    "easy_ship": [
+      { "maxPricePaise": 25000, "feePaise": 600, "placeholder": true },
+      { "maxPricePaise": 50000, "feePaise": 1200, "placeholder": true },
+      { "maxPricePaise": 100000, "feePaise": 2800, "placeholder": true },
+      { "maxPricePaise": null, "feePaise": 5300, "placeholder": true }
+    ],
+    "self_ship": [
+      { "maxPricePaise": 25000, "feePaise": 900, "placeholder": true },
+      { "maxPricePaise": 50000, "feePaise": 1500, "placeholder": true },
+      { "maxPricePaise": 100000, "feePaise": 3500, "placeholder": true },
+      { "maxPricePaise": null, "feePaise": 6800, "placeholder": true }
+    ],
+    "fba": [
+      { "maxPricePaise": 25000, "feePaise": 1200, "placeholder": true },
+      { "maxPricePaise": 50000, "feePaise": 1800, "placeholder": true },
+      { "maxPricePaise": 100000, "feePaise": 2600, "placeholder": true },
+      { "maxPricePaise": null, "feePaise": 4800, "placeholder": true }
+    ]
+  },
+  "collectionFees": {
+    "prepaid": [
+      { "maxPricePaise": null, "rateBps": 0, "fixedPaise": 0, "placeholder": true }
+    ],
+    "cod": [
+      { "maxPricePaise": null, "rateBps": 0, "fixedPaise": 0, "placeholder": true }
+    ]
+  },
+  "shippingByFulfilment": {
+    "easy_ship": {
+      "volumetricDivisor": 5000,
+      "mode": "zoned",
+      "slabs": [
+        { "upToGrams": 500, "ratesPaise": { "local": 3500, "regional": 3900, "national": 6500 }, "placeholder": true },
+        { "upToGrams": 1000, "ratesPaise": { "local": 4800, "regional": 5500, "national": 8500 }, "placeholder": true },
+        { "upToGrams": 2000, "ratesPaise": { "local": 6800, "regional": 7800, "national": 11500 }, "placeholder": true },
+        { "upToGrams": null, "additionalStepGrams": 1000, "ratesPaise": { "local": 2000, "regional": 2400, "national": 3200 }, "placeholder": true }
+      ]
+    },
+    "self_ship": {
+      "volumetricDivisor": 5000,
+      "mode": "flat_national",
+      "slabs": [
+        { "upToGrams": 500, "ratesPaise": { "flat": null }, "placeholder": true },
+        { "upToGrams": null, "additionalStepGrams": 500, "ratesPaise": { "flat": null }, "placeholder": true }
+      ]
+    },
+    "fba": {
+      "volumetricDivisor": 5000,
+      "mode": "zoned",
+      "slabs": [
+        { "upToGrams": 500, "ratesPaise": { "local": 2900, "regional": 3500, "national": 5800 }, "placeholder": true },
+        { "upToGrams": 1000, "ratesPaise": { "local": 4200, "regional": 5000, "national": 7800 }, "placeholder": true },
+        { "upToGrams": 2000, "ratesPaise": { "local": 6200, "regional": 7400, "national": 10800 }, "placeholder": true },
+        { "upToGrams": null, "additionalStepGrams": 1000, "ratesPaise": { "local": 1800, "regional": 2200, "national": 3000 }, "placeholder": true }
+      ]
+    }
+  },
+  "returnsAndRtoByFulfilment": {
+    "easy_ship": {
+      "rto": { "chargeForwardShipping": true, "returnShippingFlatPaise": 0, "returnShippingPercentOfForwardBps": 0, "placeholder": true },
+      "customerReturn": { "flatReverseShippingPaise": null, "reverseShippingPercentOfForwardBps": 10000, "placeholder": true }
+    },
+    "self_ship": {
+      "rto": { "chargeForwardShipping": true, "returnShippingFlatPaise": null, "returnShippingPercentOfForwardBps": null, "placeholder": true },
+      "customerReturn": { "flatReverseShippingPaise": null, "reverseShippingPercentOfForwardBps": null, "placeholder": true }
+    },
+    "fba": {
+      "rto": { "chargeForwardShipping": true, "returnShippingFlatPaise": 0, "returnShippingPercentOfForwardBps": 0, "placeholder": true },
+      "customerReturn": { "flatReverseShippingPaise": null, "reverseShippingPercentOfForwardBps": 10000, "placeholder": true }
+    }
+  },
+  "penalties": {
+    "lateDispatchPaise": null,
+    "sellerCancellationBps": null,
+    "wrongWeightDisputeNote": "Check Seller Central weight-handling discrepancy alerts; penalties vary by tier and program.",
+    "placeholder": true
+  }
+}

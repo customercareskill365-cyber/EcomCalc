@@ -1,0 +1,141 @@
+{
+  "platform": "flipkart",
+  "platformName": "Flipkart",
+  "effectiveFrom": "2026-08-23",
+  "lastVerified": "2026-12-15",
+  "placeholder": true,
+  "placeholderNote": "Placeholder fee structure only — Flipkart seller tiers (Bronze/Silver/Gold) and category commissions differ by account. Verify inside your Flipkart Seller Hub rate card.",
+  "sourceUrls": [
+    "https://seller.flipkart.com/api-docs/FMSAPI.html",
+    "https://swcybernetics.in/knowledge-base/flipkart-commission-rates-seller-fees-2026",
+    "https://blooprint.in/blog/flipkart-seller-fees-explained/",
+    "https://yourstory.com/2026/08/amazon-flipkart-restructure-seller-fees-penalties-ahead-of-festival-season"
+  ],
+  "fulfilmentModes": [
+    {
+      "id": "standard",
+      "label": "Standard (Flipkart Logistics)",
+      "description": "You store and pack orders; Ekart/Flipkart courier picks up and delivers."
+    },
+    {
+      "id": "smart",
+      "label": "Flipkart Smart",
+      "description": "Smart Fulfilment / FBF tier with faster dispatch SLA and tiered fees."
+    }
+  ],
+  "defaultFulfilment": "standard",
+  "commissionByCategory": {
+    "default": [
+      { "maxPricePaise": 50000, "rateBps": 500, "placeholder": true },
+      { "maxPricePaise": 100000, "rateBps": 800, "placeholder": true },
+      { "maxPricePaise": null, "rateBps": 1400, "placeholder": true }
+    ],
+    "apparel_kurti": [
+      { "maxPricePaise": 50000, "rateBps": 400, "placeholder": true },
+      { "maxPricePaise": 100000, "rateBps": 900, "placeholder": true },
+      { "maxPricePaise": null, "rateBps": 1600, "placeholder": true }
+    ],
+    "apparel_general": [
+      { "maxPricePaise": 50000, "rateBps": 400, "placeholder": true },
+      { "maxPricePaise": 100000, "rateBps": 900, "placeholder": true },
+      { "maxPricePaise": null, "rateBps": 1600, "placeholder": true }
+    ],
+    "footwear": [
+      { "maxPricePaise": 50000, "rateBps": 500, "placeholder": true },
+      { "maxPricePaise": 100000, "rateBps": 900, "placeholder": true },
+      { "maxPricePaise": null, "rateBps": 1400, "placeholder": true }
+    ],
+    "jewellery": [
+      { "maxPricePaise": 50000, "rateBps": 600, "placeholder": true },
+      { "maxPricePaise": 100000, "rateBps": 1200, "placeholder": true },
+      { "maxPricePaise": null, "rateBps": 1800, "placeholder": true }
+    ],
+    "beauty_personal_care": [
+      { "maxPricePaise": 50000, "rateBps": 500, "placeholder": true },
+      { "maxPricePaise": 100000, "rateBps": 800, "placeholder": true },
+      { "maxPricePaise": null, "rateBps": 1200, "placeholder": true }
+    ],
+    "home_kitchen": [
+      { "maxPricePaise": 50000, "rateBps": 500, "placeholder": true },
+      { "maxPricePaise": 100000, "rateBps": 700, "placeholder": true },
+      { "maxPricePaise": null, "rateBps": 1100, "placeholder": true }
+    ],
+    "home_decor": [
+      { "maxPricePaise": 50000, "rateBps": 600, "placeholder": true },
+      { "maxPricePaise": 100000, "rateBps": 800, "placeholder": true },
+      { "maxPricePaise": null, "rateBps": 1200, "placeholder": true }
+    ],
+    "electronics_accessories": [
+      { "maxPricePaise": 50000, "rateBps": 600, "placeholder": true },
+      { "maxPricePaise": 100000, "rateBps": 900, "placeholder": true },
+      { "maxPricePaise": null, "rateBps": 1300, "placeholder": true }
+    ],
+    "fmcg_books": [
+      { "maxPricePaise": 50000, "rateBps": 300, "placeholder": true },
+      { "maxPricePaise": 100000, "rateBps": 500, "placeholder": true },
+      { "maxPricePaise": null, "rateBps": 800, "placeholder": true }
+    ]
+  },
+  "closingFeesByFulfilment": {
+    "standard": [
+      { "maxPricePaise": 30000, "feePaise": 1200, "placeholder": true },
+      { "maxPricePaise": 50000, "feePaise": 1800, "placeholder": true },
+      { "maxPricePaise": 100000, "feePaise": 3500, "placeholder": true },
+      { "maxPricePaise": null, "feePaise": 5500, "placeholder": true }
+    ],
+    "smart": [
+      { "maxPricePaise": 30000, "feePaise": 1000, "placeholder": true },
+      { "maxPricePaise": 50000, "feePaise": 1500, "placeholder": true },
+      { "maxPricePaise": 100000, "feePaise": 3000, "placeholder": true },
+      { "maxPricePaise": null, "feePaise": 4900, "placeholder": true }
+    ]
+  },
+  "collectionFees": {
+    "prepaid": [
+      { "maxPricePaise": 75000, "rateBps": 200, "fixedPaise": 0, "placeholder": true },
+      { "maxPricePaise": null, "rateBps": 200, "fixedPaise": 0, "placeholder": true }
+    ],
+    "cod": [
+      { "maxPricePaise": 75000, "rateBps": 0, "fixedPaise": 1500, "placeholder": true },
+      { "maxPricePaise": null, "rateBps": 220, "fixedPaise": 0, "placeholder": true }
+    ]
+  },
+  "shippingByFulfilment": {
+    "standard": {
+      "volumetricDivisor": 5000,
+      "mode": "zoned",
+      "slabs": [
+        { "upToGrams": 500, "ratesPaise": { "local": 4400, "regional": 5100, "national": 6800 }, "placeholder": true },
+        { "upToGrams": 1000, "ratesPaise": { "local": 5800, "regional": 6800, "national": 9200 }, "placeholder": true },
+        { "upToGrams": 2000, "ratesPaise": { "local": 8200, "regional": 9600, "national": 13000 }, "placeholder": true },
+        { "upToGrams": null, "additionalStepGrams": 1000, "ratesPaise": { "local": 2200, "regional": 2600, "national": 3600 }, "placeholder": true }
+      ]
+    },
+    "smart": {
+      "volumetricDivisor": 5000,
+      "mode": "zoned",
+      "slabs": [
+        { "upToGrams": 500, "ratesPaise": { "local": 3800, "regional": 4600, "national": 6200 }, "placeholder": true },
+        { "upToGrams": 1000, "ratesPaise": { "local": 5200, "regional": 6200, "national": 8600 }, "placeholder": true },
+        { "upToGrams": 2000, "ratesPaise": { "local": 7600, "regional": 8800, "national": 12200 }, "placeholder": true },
+        { "upToGrams": null, "additionalStepGrams": 1000, "ratesPaise": { "local": 2000, "regional": 2400, "national": 3300 }, "placeholder": true }
+      ]
+    }
+  },
+  "returnsAndRtoByFulfilment": {
+    "standard": {
+      "rto": { "chargeForwardShipping": true, "returnShippingFlatPaise": 0, "returnShippingPercentOfForwardBps": 0, "placeholder": true },
+      "customerReturn": { "flatReverseShippingPaise": null, "reverseShippingPercentOfForwardBps": 10000, "placeholder": true }
+    },
+    "smart": {
+      "rto": { "chargeForwardShipping": true, "returnShippingFlatPaise": 0, "returnShippingPercentOfForwardBps": 0, "placeholder": true },
+      "customerReturn": { "flatReverseShippingPaise": null, "reverseShippingPercentOfForwardBps": 10000, "placeholder": true }
+    }
+  },
+  "penalties": {
+    "lateDispatchPaise": null,
+    "sellerCancellationBps": null,
+    "wrongWeightDisputeNote": "Secondary sources report flat breach/cancellation penalties since Aug 2026; verify exact figures in Seller Hub.",
+    "placeholder": true
+  }
+}
