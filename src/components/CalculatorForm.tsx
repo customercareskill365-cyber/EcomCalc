@@ -41,7 +41,11 @@ function PaiseInput({
   onChangePaise: (nextPaise: number) => void;
   hint?: string;
 }) {
+  const [focused, setFocused] = useState(false);
+  const [draftText, setDraftText] = useState("");
   const rupeeVal = paiseToRupeeNumber(valuePaise);
+  const displayValue = focused ? draftText : String(rupeeVal);
+
   return (
     <div>
       <label htmlFor={id} className="block text-sm font-semibold text-slate-800">
@@ -60,10 +64,21 @@ function PaiseInput({
           inputMode="decimal"
           min="0"
           step="1"
-          value={rupeeVal === 0 ? "0" : String(rupeeVal)}
+          value={displayValue}
+          onFocus={() => {
+            setDraftText(rupeeVal === 0 ? "" : String(rupeeVal));
+            setFocused(true);
+          }}
+          onBlur={() => {
+            setFocused(false);
+            if (draftText.trim() === "") {
+              onChangePaise(0);
+            }
+          }}
           onChange={(e) => {
             const raw = e.target.value;
-            if (raw === "") {
+            setDraftText(raw);
+            if (raw.trim() === "") {
               onChangePaise(0);
               return;
             }

@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { AlertTriangle, CalendarDays, Clock, Sparkles } from "lucide-react";
+import { TaxDisclaimerFooter } from "@/components/TaxDisclaimerFooter";
 import { formatIsoDateShort } from "@/lib/format";
 import { CALENDAR_DATA, CATEGORIES_DATA } from "@/lib/rateCards";
 
@@ -166,6 +167,8 @@ export default function CalendarPage() {
         {CALENDAR_DATA.note} Last checked:{" "}
         {formatIsoDateShort(CALENDAR_DATA.lastVerified)}.
       </p>
+
+      <TaxDisclaimerFooter />
     </div>
   );
 }
