@@ -348,18 +348,18 @@ export function PlatformCards({
                       </dd>
                     </div>
 
-                    <div className="flex items-center justify-between py-1.5">
+                    <div className="flex items-start justify-between gap-2 py-1.5">
                       <dt className="flex items-center text-slate-600">
                         <span>Expected RTO loss</span>
                         <HelpTip termKey="rto" label="Explain RTO cost" />
                       </dt>
-                      <dd className="font-semibold text-slate-900 tabular-nums">
+                      <dd className="text-right font-semibold text-slate-900 tabular-nums">
+                        <div>{formatINR(-res.expectedRtoCostPaise)}</div>
                         {missingRtoReturn ? (
-                          <span className="mr-1.5 text-[11px] font-bold text-amber-800">
-                            (return leg {missingRtoReturn})
-                          </span>
+                          <div className="text-[11px] font-bold text-amber-800">
+                            Return leg {missingRtoReturn}
+                          </div>
                         ) : null}
-                        {formatINR(-res.expectedRtoCostPaise)}
                       </dd>
                     </div>
 

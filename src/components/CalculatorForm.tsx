@@ -266,13 +266,15 @@ export function CalculatorForm({
         />
 
         <div>
-          <label
-            htmlFor="gst-status"
-            className="flex items-center text-sm font-semibold text-slate-800"
-          >
-            <span>Your GST status</span>
+          <div className="flex items-center">
+            <label
+              htmlFor="gst-status"
+              className="text-sm font-semibold text-slate-800"
+            >
+              Your GST status
+            </label>
             <HelpTip termKey="itc" label="Explain Input Tax Credit and GST status" />
-          </label>
+          </div>
           <select
             id="gst-status"
             value={input.gstStatus}
@@ -459,13 +461,15 @@ export function CalculatorForm({
           <div className="mt-4 space-y-4 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div>
-                <label
-                  htmlFor="rto-pct"
-                  className="flex items-center text-sm font-semibold text-slate-800"
-                >
-                  <span>Expected RTO (%)</span>
+                <div className="flex items-center">
+                  <label
+                    htmlFor="rto-pct"
+                    className="text-sm font-semibold text-slate-800"
+                  >
+                    Expected RTO (%)
+                  </label>
                   <HelpTip termKey="rto" label="Explain RTO" />
-                </label>
+                </div>
                 <input
                   id="rto-pct"
                   type="number"
@@ -488,13 +492,15 @@ export function CalculatorForm({
               </div>
 
               <div>
-                <label
-                  htmlFor="return-pct"
-                  className="flex items-center text-sm font-semibold text-slate-800"
-                >
-                  <span>Customer returns (%)</span>
+                <div className="flex items-center">
+                  <label
+                    htmlFor="return-pct"
+                    className="text-sm font-semibold text-slate-800"
+                  >
+                    Customer returns (%)
+                  </label>
                   <HelpTip termKey="customer_return" label="Explain customer return" />
-                </label>
+                </div>
                 <input
                   id="return-pct"
                   type="number"

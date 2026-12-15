@@ -159,7 +159,8 @@ export function WaterfallChart({ results, bestPlatform }: WaterfallChartProps) {
               <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
               <XAxis
                 dataKey="shortLabel"
-                tick={{ fill: "#334155", fontSize: 11, fontWeight: 600 }}
+                interval={0}
+                tick={{ fill: "#334155", fontSize: 10, fontWeight: 600 }}
                 tickLine={false}
                 axisLine={{ stroke: "#cbd5e1" }}
               />
@@ -209,7 +210,7 @@ export function WaterfallChart({ results, bestPlatform }: WaterfallChartProps) {
             key={row.key}
             className="rounded-lg bg-slate-50 px-2.5 py-2 text-xs"
           >
-            <p className="truncate font-medium text-slate-600">{row.label}</p>
+            <p className="leading-snug font-medium text-slate-600">{row.label}</p>
             <p
               className={`mt-0.5 font-bold tabular-nums ${
                 row.kind === "total"
